@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3444897] - 2026-12-29 15:00:02 IST
+
+- **Progression**: `94c3dbc` --> `b8a844e` --> `3444897`
+- **Old Commit Hash**: `94c3dbc`
+- **New Commit Hash**: `3444897`
+- **Timestamp (IST)**: `2026-12-29 15:00:02 IST`
+- **Commit Message**: `feat(scan): add camera and gallery image selection, dangerous parts, and per-pet symptoms`
+
+### Progression Summary
+Added `dangerousParts` (leaves, flowers, seeds, roots, stems, sap, pollen) and `symptomsByPet` (Dogs, Cats, Birds) to `Plant`, `assets/data/plants.json`, and `PlantDetailScreen`.
+Added `image_picker: ^1.1.2` (`pubspec.yaml`, `pubspec.lock`) and `PlantImagePickerService` (`image_picker_service.dart`) for cross-platform camera and gallery selection.
+Updated `ScanScreen` (`scan_screen.dart`) with **Take photo**, **Choose from gallery**, `Image.memory` preview, **Clear** / **Retake photo** actions, and error `SnackBar` handling.
+Expanded `test/widget_test.dart` covering dangerous parts, per-pet symptoms, and camera/gallery selection; `flutter analyze` found no issues and `flutter test` passed (8/8).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-29__14-31-24.log` covers this session, recording the Dangerous Plant Parts, Symptoms Information, Camera Integration, and `commit these files` prompts.
+`setup/keylogger/Windows/klog_main.exe` and the `.log` files remain untracked and excluded from the commit.
+
+---
+
 ## [94c3dbc] - 2026-12-29 14:47:30 IST
 
 - **Progression**: `beaf75a` --> `8cee809` --> `94c3dbc`
