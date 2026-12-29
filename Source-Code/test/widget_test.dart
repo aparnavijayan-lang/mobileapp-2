@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:plant_safe_pet/main.dart';
 import 'package:plant_safe_pet/models/pet_type.dart';
 import 'package:plant_safe_pet/services/plant_database.dart';
+import 'package:plant_safe_pet/services/toxicity_checker.dart';
 import 'package:plant_safe_pet/theme/app_colors.dart';
 import 'package:plant_safe_pet/theme/app_styles.dart';
 import 'package:plant_safe_pet/theme/app_theme.dart';
@@ -38,6 +39,22 @@ void main() {
       safetyFilter: SafetyLevel.safe,
     );
     expect(safeForBirds.any((p) => p.commonName == 'Spider Plant'), isTrue);
+  });
+
+  test('ToxicityChecker checks Dogs, Cats, and Birds separately and returns Unknown for missing plants', () async {
+    final checker = ToxicityChecker();
+
+    final lily = await checker.checkByName('Easter Lily');
+    expect(lily.plant?.commonName, 'Easter Lily');
+    expect(lily.statusFor(PetType.cats), SafetyLevel.toxic);
+    expect(lily.statusFor(PetType.birds), SafetyLevel.toxic);
+    expect(lily.statusFor(PetType.dogs), SafetyLevel.caution);
+
+    final unknown = await checker.checkByName('Nonexistent Mystery Plant');
+    expect(unknown.plant, isNull);
+    expect(unknown.statusFor(PetType.dogs), SafetyLevel.unknown);
+    expect(unknown.statusFor(PetType.cats), SafetyLevel.unknown);
+    expect(unknown.statusFor(PetType.birds), SafetyLevel.unknown);
   });
 
   testWidgets('Home dashboard supports Dogs, Cats, and Birds selection and persists state', (
@@ -74,6 +91,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('plants for Birds'), findsOneWidget);
     expect(find.text('Spider Plant'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Lilium');
+    await tester.pumpAndSettle();
+    expect(find.text('Easter Lily'), findsWidgets);
+    expect(find.text('Spider Plant'), findsNothing);
+
+    await tester.tap(find.text('Easter Lily').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Description'), findsOneWidget);
+    expect(find.text('Identification details'), findsOneWidget);
+    expect(find.text('Safety by pet'), findsOneWidget);
+    expect(find.text('Lilium longiflorum'), findsOneWidget);
   });
 
   testWidgets('Selected pet restores from SharedPreferences on restart', (

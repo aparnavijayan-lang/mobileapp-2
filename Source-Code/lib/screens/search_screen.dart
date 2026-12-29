@@ -4,8 +4,10 @@ import '../models/pet_type.dart';
 import '../models/plant.dart';
 import '../services/plant_database.dart';
 import '../theme/app_styles.dart';
+import 'plant_detail_screen.dart';
 
-/// Offline Search screen backed by [PlantDatabase] and synced with [selectedPet].
+/// Offline Search screen backed by [PlantDatabase] with autocomplete
+/// suggestions and pet/safety filtering synced with [selectedPet].
 class SearchScreen extends StatefulWidget {
   const SearchScreen({
     super.key,
@@ -24,22 +26,17 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   late final PlantDatabase _database = widget.database ?? PlantDatabase();
-  final TextEditingController _queryController = TextEditingController();
 
   List<Plant> _allPlants = const [];
+  String _query = '';
   SafetyLevel? _safetyFilter;
   bool _isLoading = true;
+  TextEditingController? _fieldController;
 
   @override
   void initState() {
     super.initState();
     _loadPlants();
-  }
-
-  @override
-  void dispose() {
-    _queryController.dispose();
-    super.dispose();
   }
 
   Future<void> _loadPlants() async {
@@ -52,9 +49,8 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   List<Plant> get _filteredPlants {
-    final query = _queryController.text;
     return _allPlants.where((plant) {
-      if (!plant.matchesQuery(query)) return false;
+      if (!plant.matchesQuery(_query)) return false;
       if (_safetyFilter != null &&
           plant.levelFor(widget.selectedPet) != _safetyFilter) {
         return false;
@@ -64,10 +60,13 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _showPlantDetails(Plant plant) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => _PlantDetailSheet(plant: plant),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => PlantDetailScreen(
+          plant: plant,
+          selectedPet: widget.selectedPet,
+        ),
+      ),
     );
   }
 
@@ -80,23 +79,95 @@ class _SearchScreenState extends State<SearchScreen> {
     return ListView(
       padding: AppSpacing.screenPadding,
       children: [
-        TextField(
-          controller: _queryController,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            hintText: 'Search by plant name, scientific name, or symptom...',
-            prefixIcon: const Icon(Icons.search_rounded),
-            suffixIcon: _queryController.text.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: 'Clear search',
-                    icon: const Icon(Icons.clear_rounded),
-                    onPressed: () {
-                      _queryController.clear();
-                      setState(() {});
+        Autocomplete<Plant>(
+          displayStringForOption: (plant) => plant.commonName,
+          optionsBuilder: (textEditingValue) {
+            final text = textEditingValue.text.trim();
+            if (text.isEmpty) {
+              return const Iterable<Plant>.empty();
+            }
+            return _allPlants.where((plant) => plant.matchesQuery(text));
+          },
+          onSelected: (plant) {
+            setState(() {
+              _query = plant.commonName;
+            });
+          },
+          fieldViewBuilder:
+              (context, textEditingController, focusNode, onFieldSubmitted) {
+            _fieldController = textEditingController;
+            return TextField(
+              controller: textEditingController,
+              focusNode: focusNode,
+              onChanged: (value) {
+                setState(() {
+                  _query = value;
+                });
+              },
+              onSubmitted: (_) => onFieldSubmitted(),
+              decoration: InputDecoration(
+                hintText: 'Search by plant name, scientific name, or symptom...',
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        icon: const Icon(Icons.clear_rounded),
+                        onPressed: () {
+                          _fieldController?.clear();
+                          setState(() {
+                            _query = '';
+                          });
+                        },
+                      ),
+              ),
+            );
+          },
+          optionsViewBuilder: (context, onSelected, options) {
+            final optionList = options.toList(growable: false);
+            return Align(
+              alignment: .topLeft,
+              child: Material(
+                elevation: 4,
+                borderRadius: AppRadii.card,
+                color: colorScheme.surface,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxHeight: 240,
+                    maxWidth: 600,
+                  ),
+                  child: ListView.separated(
+                    padding: const .symmetric(vertical: AppSpacing.xxs),
+                    shrinkWrap: true,
+                    itemCount: optionList.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      final plant = optionList[index];
+                      final level = plant.levelFor(widget.selectedPet);
+                      final style = SafetyStyle.of(context, level);
+
+                      return ListTile(
+                        dense: true,
+                        title: Text(plant.commonName, style: textTheme.titleSmall),
+                        subtitle: Text(
+                          plant.scientificName,
+                          style: textTheme.bodySmall?.copyWith(
+                            fontStyle: .italic,
+                          ),
+                        ),
+                        trailing: Icon(
+                          style.icon,
+                          size: 18,
+                          color: style.foreground,
+                        ),
+                        onTap: () => onSelected(plant),
+                      );
                     },
                   ),
-          ),
+                ),
+              ),
+            );
+          },
         ),
         const SizedBox(height: AppSpacing.sm),
         Wrap(
@@ -145,7 +216,10 @@ class _SearchScreenState extends State<SearchScreen> {
           Padding(
             padding: const .symmetric(vertical: AppSpacing.xl),
             child: Center(
-              child: Text('Loading plant database...', style: textTheme.bodyMedium),
+              child: Text(
+                'Loading plant database...',
+                style: textTheme.bodyMedium,
+              ),
             ),
           )
         else if (results.isEmpty)
@@ -255,98 +329,6 @@ class _PlantCard extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _PlantDetailSheet extends StatelessWidget {
-  const _PlantDetailSheet({required this.plant});
-
-  final Plant plant;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Padding(
-      padding: const .fromLTRB(
-        AppSpacing.lg,
-        0,
-        AppSpacing.lg,
-        AppSpacing.xl,
-      ),
-      child: Column(
-        mainAxisSize: .min,
-        crossAxisAlignment: .start,
-        children: [
-          Text(plant.commonName, style: textTheme.headlineSmall),
-          Text(
-            plant.scientificName,
-            style: textTheme.bodyMedium?.copyWith(fontStyle: .italic),
-          ),
-          if (plant.aliases.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.xxs),
-            Text(
-              'Also known as: ${plant.aliases.join(', ')}',
-              style: textTheme.bodySmall,
-            ),
-          ],
-          const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: [
-              for (final pet in PetType.values)
-                _PetSafetyPill(
-                  pet: pet,
-                  level: plant.levelFor(pet),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text('Toxic principles', style: textTheme.titleSmall),
-          Text(plant.toxicPrinciples, style: textTheme.bodyMedium),
-          const SizedBox(height: AppSpacing.sm),
-          Text('Possible symptoms', style: textTheme.titleSmall),
-          Text(plant.symptoms, style: textTheme.bodyMedium),
-          const SizedBox(height: AppSpacing.sm),
-          Text('Notes', style: textTheme.titleSmall),
-          Text(plant.notes, style: textTheme.bodyMedium),
-        ],
-      ),
-    );
-  }
-}
-
-class _PetSafetyPill extends StatelessWidget {
-  const _PetSafetyPill({
-    required this.pet,
-    required this.level,
-  });
-
-  final PetType pet;
-  final SafetyLevel level;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = SafetyStyle.of(context, level);
-
-    return Container(
-      padding: AppSpacing.badgePadding,
-      decoration: AppStyles.safetyBadgeDecoration(context, level),
-      child: Row(
-        mainAxisSize: .min,
-        children: [
-          Icon(pet.icon, size: 15, color: style.foreground),
-          const SizedBox(width: 5),
-          Text(
-            '${pet.label}: ${style.label}',
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: style.foreground,
-                ),
-          ),
-        ],
       ),
     );
   }

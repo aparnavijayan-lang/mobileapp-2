@@ -38,7 +38,7 @@ abstract final class AppRadii {
 }
 
 /// Semantic safety levels for plant toxicity badges and callouts.
-enum SafetyLevel { safe, caution, toxic }
+enum SafetyLevel { safe, caution, toxic, unknown }
 
 /// Resolved foreground/background pair for a [SafetyLevel].
 class SafetyStyle {
@@ -81,6 +81,16 @@ class SafetyStyle {
               ? AppColors.toxicContainerDark
               : AppColors.toxicContainer,
           icon: Icons.dangerous_outlined,
+        ),
+      SafetyLevel.unknown => SafetyStyle(
+          label: 'Unknown',
+          foreground: isDark
+              ? AppColors.darkOnSurfaceVariant
+              : AppColors.lightOnSurfaceVariant,
+          background: isDark
+              ? AppColors.darkSurfaceVariant
+              : AppColors.lightSurfaceVariant,
+          icon: Icons.help_outline_rounded,
         ),
     };
   }
