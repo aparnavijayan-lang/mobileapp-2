@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [94c3dbc] - 2026-12-29 14:47:30 IST
+
+- **Progression**: `beaf75a` --> `8cee809` --> `94c3dbc`
+- **Old Commit Hash**: `beaf75a`
+- **New Commit Hash**: `94c3dbc`
+- **Timestamp (IST)**: `2026-12-29 14:47:30 IST`
+- **Commit Message**: `feat(toxicity): add ToxicityChecker, PlantDetailScreen, and search autocomplete`
+
+### Progression Summary
+Upgraded `SearchScreen` with Material 3 `Autocomplete<Plant>` matching common names, scientific names, aliases, and symptoms, plus live filtering of matching database cards.
+Added `PlantDetailScreen` (`plant_detail_screen.dart`) displaying plant name, botanical visual header, italic scientific name, description, identification details, and per-pet toxicity breakdown.
+Added `SafetyLevel.unknown` (`app_styles.dart`) and `ToxicityChecker` (`toxicity_checker.dart`) to check plant safety separately for Dogs, Cats, and Birds (`Safe`, `Toxic`, or `Unknown`).
+Expanded `test/widget_test.dart` covering autocomplete filtering, `PlantDetailScreen`, and `ToxicityChecker`; `flutter analyze` found no issues and `flutter test` passed (7/7).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-29__14-31-24.log` (5,106 bytes) is the newest session log, following `2026-12-29__13-03-09.log` (201 bytes).
+It covers the Plant Search, Plant Details, Toxicity Checker, and `commit these files` prompts in this session.
+`setup/keylogger/Windows/klog_main.exe` and the `.log` files remain untracked and excluded from the commit.
+
+---
+
 ## [beaf75a] - 2026-12-29 12:59:09 IST
 
 - **Progression**: `bd6e4dc` --> `7b93187` --> `beaf75a`
