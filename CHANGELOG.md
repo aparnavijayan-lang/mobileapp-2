@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bd6e4dc] - 2026-12-29 12:46:29 IST
+
+- **Progression**: `1f734ec` --> `c21d4ad` --> `bd6e4dc`
+- **Old Commit Hash**: `1f734ec`
+- **New Commit Hash**: `bd6e4dc`
+- **Timestamp (IST)**: `2026-12-29 12:46:29 IST`
+- **Commit Message**: `feat(theme): add modern green-and-white Material 3 theme and styles`
+
+### Progression Summary
+Added modular Material 3 green-and-white theme files under `Source-Code/lib/theme/`: `app_colors.dart`, `app_typography.dart`, `app_styles.dart`, and `app_theme.dart`.
+Defined light and dark botanical color schemes (`#2E7D32` primary, white/sage light surfaces, charcoal dark surfaces), semantic pet-safety colors (`safe`, `caution`, `toxic`), and offline system-font typography.
+Added reusable spacing, radius, `SafetyStyle`, and card/highlight/badge decoration helpers plus component themes across `AppTheme.light` and `AppTheme.dark`.
+Updated `lib/main.dart` to apply the theme with a clean badge preview shell and expanded `test/widget_test.dart`; `flutter analyze` found no issues and `flutter test` passed (2/2).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-29__12-01-16.log` (3,170 bytes) grew from 2,802 bytes since the previous commit, confirming active logging across Notepad and VS Code (`mobile app2`).
+Entries starting at `2026-12-29T12:41:28` record copying the App Theme prompt from Notepad and pasting it into VS Code at `12:42:36`.
+Later entries at `2026-12-29T12:43:48` and `12:46:06` show selecting the next prompt draft in Notepad (with an undo) and typing `commit` to trigger this checkpoint.
+This matches the `PlantSafePet` theme commit; `setup/keylogger/Windows/klog_main.exe` and the `.log` file remain untracked and excluded.
+
+---
+
 ## [1f734ec] - 2026-12-29 12:41:33 IST
 
 - **Progression**: `51b263f` --> `cf3f543` --> `1f734ec`
