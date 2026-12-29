@@ -1,0 +1,254 @@
+[
+  {
+    "id": "spider-plant",
+    "commonName": "Spider Plant",
+    "scientificName": "Chlorophytum comosum",
+    "aliases": ["Ribbon Plant", "Airplane Plant"],
+    "toxicity": {
+      "dogs": "safe",
+      "cats": "safe",
+      "birds": "safe"
+    },
+    "toxicPrinciples": "None known",
+    "symptoms": "Non-toxic; mild stomach upset possible if large amounts are eaten.",
+    "notes": "Widely regarded as a safe hanging houseplant for homes with dogs, cats, and birds."
+  },
+  {
+    "id": "boston-fern",
+    "commonName": "Boston Fern",
+    "scientificName": "Nephrolepis exaltata",
+    "aliases": ["Sword Fern"],
+    "toxicity": {
+      "dogs": "safe",
+      "cats": "safe",
+      "birds": "safe"
+    },
+    "toxicPrinciples": "None known",
+    "symptoms": "None expected.",
+    "notes": "Safe lush fern for indoor shelves and pet-friendly rooms."
+  },
+  {
+    "id": "parlor-palm",
+    "commonName": "Parlor Palm",
+    "scientificName": "Chamaedorea elegans",
+    "aliases": ["Neanthe Bella Palm"],
+    "toxicity": {
+      "dogs": "safe",
+      "cats": "safe",
+      "birds": "safe"
+    },
+    "toxicPrinciples": "None known",
+    "symptoms": "None expected.",
+    "notes": "One of the safest indoor palms for dogs, cats, and companion birds."
+  },
+  {
+    "id": "areca-palm",
+    "commonName": "Areca Palm",
+    "scientificName": "Dypsis lutescens",
+    "aliases": ["Butterfly Palm", "Golden Cane Palm"],
+    "toxicity": {
+      "dogs": "safe",
+      "cats": "safe",
+      "birds": "safe"
+    },
+    "toxicPrinciples": "None known",
+    "symptoms": "None expected.",
+    "notes": "Non-toxic floor palm suitable for multi-pet households."
+  },
+  {
+    "id": "calathea",
+    "commonName": "Calathea",
+    "scientificName": "Goeppertia insignis",
+    "aliases": ["Rattlesnake Plant", "Prayer Plant"],
+    "toxicity": {
+      "dogs": "safe",
+      "cats": "safe",
+      "birds": "safe"
+    },
+    "toxicPrinciples": "None known",
+    "symptoms": "None expected.",
+    "notes": "Patterned foliage that is non-toxic to dogs, cats, and birds."
+  },
+  {
+    "id": "rosemary",
+    "commonName": "Rosemary",
+    "scientificName": "Salvia rosmarinus",
+    "aliases": ["Garden Rosemary"],
+    "toxicity": {
+      "dogs": "safe",
+      "cats": "safe",
+      "birds": "safe"
+    },
+    "toxicPrinciples": "None known",
+    "symptoms": "Mild digestive upset only if consumed in excess.",
+    "notes": "Safe culinary herb for kitchen windowsills."
+  },
+  {
+    "id": "lavender",
+    "commonName": "Lavender",
+    "scientificName": "Lavandula angustifolia",
+    "aliases": ["English Lavender"],
+    "toxicity": {
+      "dogs": "caution",
+      "cats": "caution",
+      "birds": "caution"
+    },
+    "toxicPrinciples": "Linalool and linalyl acetate",
+    "symptoms": "Nausea, vomiting, reduced appetite if large amounts are ingested.",
+    "notes": "Small nibbles rarely cause severe harm, but concentrated essential oils are much more hazardous."
+  },
+  {
+    "id": "aloe-vera",
+    "commonName": "Aloe Vera",
+    "scientificName": "Aloe barbadensis miller",
+    "aliases": ["Medicinal Aloe"],
+    "toxicity": {
+      "dogs": "caution",
+      "cats": "caution",
+      "birds": "caution"
+    },
+    "toxicPrinciples": "Saponins and anthraquinones",
+    "symptoms": "Vomiting, diarrhea, lethargy, and dark urine.",
+    "notes": "The outer green rind/latex is irritating; keep potted plants out of reach."
+  },
+  {
+    "id": "snake-plant",
+    "commonName": "Snake Plant",
+    "scientificName": "Dracaena trifasciata",
+    "aliases": ["Mother-in-Law's Tongue", "Sansevieria"],
+    "toxicity": {
+      "dogs": "caution",
+      "cats": "caution",
+      "birds": "caution"
+    },
+    "toxicPrinciples": "Saponins",
+    "symptoms": "Nausea, vomiting, and diarrhea.",
+    "notes": "Mildly toxic if chewed; place on higher shelves."
+  },
+  {
+    "id": "jade-plant",
+    "commonName": "Jade Plant",
+    "scientificName": "Crassula ovata",
+    "aliases": ["Money Plant", "Lucky Plant"],
+    "toxicity": {
+      "dogs": "toxic",
+      "cats": "toxic",
+      "birds": "caution"
+    },
+    "toxicPrinciples": "Unknown",
+    "symptoms": "Vomiting, depression, and incoordination.",
+    "notes": "Keep away from dogs and cats; seek vet care if ingested."
+  },
+  {
+    "id": "pothos",
+    "commonName": "Pothos",
+    "scientificName": "Epipremnum aureum",
+    "aliases": ["Devil's Ivy", "Golden Pothos"],
+    "toxicity": {
+      "dogs": "toxic",
+      "cats": "toxic",
+      "birds": "toxic"
+    },
+    "toxicPrinciples": "Insoluble calcium oxalates",
+    "symptoms": "Oral irritation, drooling, pawing at mouth, vomiting, difficulty swallowing.",
+    "notes": "Very common trailing houseplant; keep hanging vines well above pet reach."
+  },
+  {
+    "id": "philodendron",
+    "commonName": "Heartleaf Philodendron",
+    "scientificName": "Philodendron hederaceum",
+    "aliases": ["Sweetheart Plant"],
+    "toxicity": {
+      "dogs": "toxic",
+      "cats": "toxic",
+      "birds": "toxic"
+    },
+    "toxicPrinciples": "Insoluble calcium oxalates",
+    "symptoms": "Immediate mouth burning, swelling, drooling, and vomiting.",
+    "notes": "Toxic to dogs, cats, and birds when chewed."
+  },
+  {
+    "id": "monstera",
+    "commonName": "Monstera",
+    "scientificName": "Monstera deliciosa",
+    "aliases": ["Swiss Cheese Plant", "Split-Leaf Philodendron"],
+    "toxicity": {
+      "dogs": "toxic",
+      "cats": "toxic",
+      "birds": "toxic"
+    },
+    "toxicPrinciples": "Insoluble calcium oxalates",
+    "symptoms": "Oral pain, excessive drooling, vomiting, and swelling.",
+    "notes": "Large leaves attract curious pets; keep in pet-free rooms."
+  },
+  {
+    "id": "peace-lily",
+    "commonName": "Peace Lily",
+    "scientificName": "Spathiphyllum wallisii",
+    "aliases": ["Mauna Loa Peace Lily"],
+    "toxicity": {
+      "dogs": "toxic",
+      "cats": "toxic",
+      "birds": "toxic"
+    },
+    "toxicPrinciples": "Insoluble calcium oxalates",
+    "symptoms": "Oral irritation, drooling, vomiting, difficulty swallowing.",
+    "notes": "Not a true lily (less kidney risk than Lilium), but still toxic to dogs, cats, and birds."
+  },
+  {
+    "id": "easter-lily",
+    "commonName": "Easter Lily",
+    "scientificName": "Lilium longiflorum",
+    "aliases": ["True Lily", "White Trumpet Lily"],
+    "toxicity": {
+      "dogs": "caution",
+      "cats": "toxic",
+      "birds": "toxic"
+    },
+    "toxicPrinciples": "Unidentified nephrotoxin (cats)",
+    "symptoms": "Severe acute kidney failure in cats; vomiting and lethargy.",
+    "notes": "EMERGENCY for cats: even pollen, water from the vase, or a small leaf bite can be fatal."
+  },
+  {
+    "id": "sago-palm",
+    "commonName": "Sago Palm",
+    "scientificName": "Cycas revoluta",
+    "aliases": ["King Sago", "Cycad"],
+    "toxicity": {
+      "dogs": "toxic",
+      "cats": "toxic",
+      "birds": "toxic"
+    },
+    "toxicPrinciples": "Cycasin",
+    "symptoms": "Severe vomiting, bloody stool, jaundice, seizures, liver failure.",
+    "notes": "HIGHLY TOXIC: all parts—especially seeds—can be fatal. Seek emergency vet care immediately."
+  },
+  {
+    "id": "english-ivy",
+    "commonName": "English Ivy",
+    "scientificName": "Hedera helix",
+    "aliases": ["Common Ivy", "Branching Ivy"],
+    "toxicity": {
+      "dogs": "toxic",
+      "cats": "toxic",
+      "birds": "toxic"
+    },
+    "toxicPrinciples": "Triterpenoid saponins",
+    "symptoms": "Vomiting, abdominal pain, hypersalivation, diarrhea.",
+    "notes": "Foliage is more toxic than berries; keep indoor vines out of reach."
+  },
+  {
+    "id": "dieffenbachia",
+    "commonName": "Dieffenbachia",
+    "scientificName": "Dieffenbachia seguine",
+    "aliases": ["Dumb Cane", "Leopard Lily"],
+    "toxicity": {
+      "dogs": "toxic",
+      "cats": "toxic",
+      "birds": "toxic"
+    },
+    "toxicPrinciples": "Insoluble calcium oxalates and proteolytic enzymes",
+    "symptoms": "Intense oral burning, swelling of tongue/throat, drooling, vomiting.",
+    "notes": "Can cause airway swelling if chewed; keep completely away from pets."
+  }
+]

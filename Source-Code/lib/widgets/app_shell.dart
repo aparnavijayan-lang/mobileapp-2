@@ -1,0 +1,194 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/pet_type.dart';
+import '../screens/emergency_screen.dart';
+import '../screens/home_screen.dart';
+import '../screens/scan_screen.dart';
+import '../screens/search_screen.dart';
+import '../services/preferences_service.dart';
+import '../theme/app_styles.dart';
+
+/// Top-level navigation tabs for PlantSafePet.
+enum AppTab {
+  home(
+    label: 'Home',
+    title: 'PlantSafePet',
+    icon: Icons.home_outlined,
+    selectedIcon: Icons.home_rounded,
+  ),
+  scan(
+    label: 'Scan',
+    title: 'Scan Plant',
+    icon: Icons.qr_code_scanner_outlined,
+    selectedIcon: Icons.qr_code_scanner_rounded,
+  ),
+  search(
+    label: 'Search',
+    title: 'Search Plants',
+    icon: Icons.search_outlined,
+    selectedIcon: Icons.search_rounded,
+  ),
+  emergency(
+    label: 'Emergency',
+    title: 'Emergency Help',
+    icon: Icons.emergency_outlined,
+    selectedIcon: Icons.emergency_rounded,
+  );
+
+  const AppTab({
+    required this.label,
+    required this.title,
+    required this.icon,
+    required this.selectedIcon,
+  });
+
+  final String label;
+  final String title;
+  final IconData icon;
+  final IconData selectedIcon;
+}
+
+/// Responsive navigation shell switching between a bottom [NavigationBar]
+/// on compact widths and a side [NavigationRail] on medium/expanded widths,
+/// while holding the persistent selected-pet state shared across tabs.
+class AppShell extends StatefulWidget {
+  const AppShell({
+    super.key,
+    this.initialIndex = 0,
+    this.preferencesService = const PreferencesService(),
+  });
+
+  final int initialIndex;
+  final PreferencesService preferencesService;
+
+  static const double railBreakpoint = 640;
+  static const double extendedRailBreakpoint = 1000;
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  late int _selectedIndex =
+      widget.initialIndex.clamp(0, AppTab.values.length - 1);
+  PetType _selectedPet = .dogs;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedPet();
+  }
+
+  Future<void> _loadSavedPet() async {
+    final saved = await widget.preferencesService.loadSelectedPet();
+    if (!mounted) return;
+    setState(() {
+      _selectedPet = saved;
+    });
+  }
+
+  Future<void> _onSelectPet(PetType petType) async {
+    if (petType == _selectedPet) return;
+    setState(() {
+      _selectedPet = petType;
+    });
+    await widget.preferencesService.saveSelectedPet(petType);
+  }
+
+  void _onSelectTab(int index) {
+    if (index == _selectedIndex) return;
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final currentTab = AppTab.values[_selectedIndex];
+    final screens = <Widget>[
+      HomeScreen(
+        selectedPet: _selectedPet,
+        onSelectPet: _onSelectPet,
+        onNavigate: _onSelectTab,
+      ),
+      const ScanScreen(),
+      SearchScreen(
+        selectedPet: _selectedPet,
+        onSelectPet: _onSelectPet,
+      ),
+      const EmergencyScreen(),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final useRail = constraints.maxWidth >= AppShell.railBreakpoint;
+        final extendRail =
+            constraints.maxWidth >= AppShell.extendedRailBreakpoint;
+        final content = SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 840),
+              child: IndexedStack(
+                index: _selectedIndex,
+                children: screens,
+              ),
+            ),
+          ),
+        );
+
+        if (useRail) {
+          final colorScheme = Theme.of(context).colorScheme;
+          return Scaffold(
+            appBar: AppBar(title: Text(currentTab.title)),
+            body: Row(
+              children: [
+                NavigationRail(
+                  selectedIndex: _selectedIndex,
+                  onDestinationSelected: _onSelectTab,
+                  extended: extendRail,
+                  backgroundColor: colorScheme.surface,
+                  indicatorColor: colorScheme.primaryContainer,
+                  leading: Padding(
+                    padding: const .symmetric(vertical: AppSpacing.xs),
+                    child: Icon(
+                      Icons.eco_rounded,
+                      color: colorScheme.primary,
+                      size: 28,
+                    ),
+                  ),
+                  destinations: [
+                    for (final tab in AppTab.values)
+                      NavigationRailDestination(
+                        icon: Icon(tab.icon),
+                        selectedIcon: Icon(tab.selectedIcon),
+                        label: Text(tab.label),
+                      ),
+                  ],
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(child: content),
+              ],
+            ),
+          );
+        }
+
+        return Scaffold(
+          appBar: AppBar(title: Text(currentTab.title)),
+          body: content,
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: _onSelectTab,
+            destinations: [
+              for (final tab in AppTab.values)
+                NavigationDestination(
+                  icon: Icon(tab.icon),
+                  selectedIcon: Icon(tab.selectedIcon),
+                  label: tab.label,
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

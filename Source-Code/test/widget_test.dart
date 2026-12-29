@@ -1,21 +1,151 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:plant_safe_pet/main.dart';
+import 'package:plant_safe_pet/models/pet_type.dart';
+import 'package:plant_safe_pet/services/plant_database.dart';
 import 'package:plant_safe_pet/theme/app_colors.dart';
+import 'package:plant_safe_pet/theme/app_styles.dart';
 import 'package:plant_safe_pet/theme/app_theme.dart';
 
 void main() {
-  testWidgets('PlantSafePet renders themed home shell and safety badges', (
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  test('PlantDatabase loads offline plants.json and filters by query and pet', () async {
+    final db = PlantDatabase();
+    final all = await db.load();
+
+    expect(all.length, greaterThanOrEqualTo(15));
+    expect(
+      all.any((p) => p.scientificName == 'Lilium longiflorum'),
+      isTrue,
+    );
+
+    final lilyForCats = await db.search(
+      'Lilium',
+      pet: PetType.cats,
+      safetyFilter: SafetyLevel.toxic,
+    );
+    expect(lilyForCats.length, 1);
+    expect(lilyForCats.first.commonName, 'Easter Lily');
+
+    final safeForBirds = await db.search(
+      '',
+      pet: PetType.birds,
+      safetyFilter: SafetyLevel.safe,
+    );
+    expect(safeForBirds.any((p) => p.commonName == 'Spider Plant'), isTrue);
+  });
+
+  testWidgets('Home dashboard supports Dogs, Cats, and Birds selection and persists state', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const PlantSafePetApp());
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
+    await tester.pumpWidget(const PlantSafePetApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome to PlantSafePet'), findsOneWidget);
+    expect(find.text('Who are we protecting?'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'Dogs'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'Cats'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'Birds'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Birds'));
+    await tester.pumpAndSettle();
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('selected_pet_type'), 'birds');
+
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(find.text('Bird safety note'), findsOneWidget);
+
+    await tester.tap(find.text('Search'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('plants for Birds'), findsOneWidget);
+    expect(find.text('Spider Plant'), findsOneWidget);
+  });
+
+  testWidgets('Selected pet restores from SharedPreferences on restart', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'selected_pet_type': 'cats'});
+
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const PlantSafePetApp());
+    await tester.pumpAndSettle();
+
+    final catsChip = tester.widget<ChoiceChip>(
+      find.widgetWithText(ChoiceChip, 'Cats'),
+    );
+    expect(catsChip.selected, isTrue);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(find.text('Cat safety note'), findsOneWidget);
+  });
+
+  testWidgets('Bottom navigation switches between all four screens on mobile', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const PlantSafePetApp());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NavigationRail), findsNothing);
     expect(find.text('PlantSafePet'), findsOneWidget);
-    expect(find.text('Pet-safe plant guide'), findsOneWidget);
-    expect(find.text('Pet Safe'), findsOneWidget);
-    expect(find.text('Mild Caution'), findsOneWidget);
-    expect(find.text('Toxic'), findsOneWidget);
+
+    await tester.tap(find.text('Scan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Scan Plant'), findsOneWidget);
+    expect(find.text('Identify a plant'), findsOneWidget);
+
+    await tester.tap(find.text('Search'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Search Plants'), findsOneWidget);
+    expect(find.text('Spider Plant'), findsOneWidget);
+
+    await tester.tap(find.text('Emergency'));
+    await tester.pumpAndSettle();
+    expect(find.text('Emergency Help'), findsOneWidget);
+    expect(find.text('Act quickly'), findsOneWidget);
+  });
+
+  testWidgets('Wide layout switches to NavigationRail', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1024, 768);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const PlantSafePetApp());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
   });
 
   test('AppTheme configures matching light and dark green-and-white schemes', () {
