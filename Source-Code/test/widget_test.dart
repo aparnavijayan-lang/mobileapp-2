@@ -1,9 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:plant_safe_pet/main.dart';
 import 'package:plant_safe_pet/models/pet_type.dart';
+import 'package:plant_safe_pet/screens/scan_screen.dart';
+import 'package:plant_safe_pet/services/image_picker_service.dart';
 import 'package:plant_safe_pet/services/plant_database.dart';
 import 'package:plant_safe_pet/services/toxicity_checker.dart';
 import 'package:plant_safe_pet/theme/app_colors.dart';
@@ -102,6 +106,9 @@ void main() {
     expect(find.text('Description'), findsOneWidget);
     expect(find.text('Identification details'), findsOneWidget);
     expect(find.text('Safety by pet'), findsOneWidget);
+    expect(find.text('Dangerous plant parts'), findsOneWidget);
+    expect(find.text('Flowers'), findsOneWidget);
+    expect(find.text('Possible symptoms by pet'), findsOneWidget);
     expect(find.text('Lilium longiflorum'), findsOneWidget);
   });
 
@@ -186,4 +193,51 @@ void main() {
     expect(AppTheme.dark.colorScheme.primary, AppColors.primaryLight);
     expect(AppTheme.dark.scaffoldBackgroundColor, AppColors.darkBackground);
   });
+
+  testWidgets('ScanScreen supports camera and gallery image selection', (
+    WidgetTester tester,
+  ) async {
+    final fakePicker = _FakePlantImagePickerService();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: ScanScreen(imagePickerService: fakePicker),
+        ),
+      ),
+    );
+
+    expect(find.text('Take photo'), findsOneWidget);
+    expect(find.text('Choose from gallery'), findsOneWidget);
+
+    await tester.tap(find.text('Take photo'));
+    await tester.pumpAndSettle();
+    expect(find.text('camera_leaf.png'), findsOneWidget);
+    expect(find.text('Retake photo'), findsOneWidget);
+
+    await tester.tap(find.text('Clear'));
+    await tester.pumpAndSettle();
+    expect(find.text('Identify a plant'), findsOneWidget);
+
+    await tester.tap(find.text('Choose from gallery'));
+    await tester.pumpAndSettle();
+    expect(find.text('gallery_lily.png'), findsOneWidget);
+  });
+}
+
+class _FakePlantImagePickerService extends PlantImagePickerService {
+  static final _samplePng = base64Decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+  );
+
+  @override
+  Future<PickedPlantImage?> pickFromCamera() async {
+    return PickedPlantImage(name: 'camera_leaf.png', bytes: _samplePng);
+  }
+
+  @override
+  Future<PickedPlantImage?> pickFromGallery() async {
+    return PickedPlantImage(name: 'gallery_lily.png', bytes: _samplePng);
+  }
 }

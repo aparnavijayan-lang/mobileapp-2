@@ -13,7 +13,9 @@ class Plant {
     required this.identificationTips,
     required this.toxicityByPet,
     required this.toxicPrinciples,
+    required this.dangerousParts,
     required this.symptoms,
+    required this.symptomsByPet,
     required this.notes,
   });
 
@@ -25,11 +27,19 @@ class Plant {
   final String identificationTips;
   final Map<PetType, SafetyLevel> toxicityByPet;
   final String toxicPrinciples;
+  final List<String> dangerousParts;
   final String symptoms;
+  final Map<PetType, String> symptomsByPet;
   final String notes;
 
   SafetyLevel levelFor(PetType pet) {
     return toxicityByPet[pet] ?? SafetyLevel.unknown;
+  }
+
+  String symptomsFor(PetType pet) {
+    final specific = symptomsByPet[pet];
+    if (specific != null && specific.isNotEmpty) return specific;
+    return symptoms;
   }
 
   bool matchesQuery(String query) {
@@ -50,6 +60,14 @@ class Plant {
     };
 
     final notes = json['notes'] as String? ?? '';
+    final defaultSymptoms = json['symptoms'] as String? ?? '';
+    final rawSymptomsByPet =
+        (json['symptomsByPet'] as Map<String, dynamic>?) ?? const {};
+    final symptomsMap = <PetType, String>{
+      for (final pet in PetType.values)
+        pet: (rawSymptomsByPet[pet.storageValue] as String?) ?? defaultSymptoms,
+    };
+
     return Plant(
       id: json['id'] as String? ?? '',
       commonName: json['commonName'] as String? ?? '',
@@ -62,7 +80,11 @@ class Plant {
           'Check leaf shape, stem pattern, and flowers to confirm species.',
       toxicityByPet: toxicityMap,
       toxicPrinciples: json['toxicPrinciples'] as String? ?? 'Unknown',
-      symptoms: json['symptoms'] as String? ?? '',
+      dangerousParts: ((json['dangerousParts'] as List<dynamic>?) ?? const [])
+          .map((e) => e.toString())
+          .toList(growable: false),
+      symptoms: defaultSymptoms,
+      symptomsByPet: symptomsMap,
       notes: notes,
     );
   }

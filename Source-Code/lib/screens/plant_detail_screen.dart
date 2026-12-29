@@ -146,13 +146,60 @@ class PlantDetailScreen extends StatelessWidget {
                         ],
                       ),
                       const Divider(height: AppSpacing.lg),
+                      Text('Dangerous plant parts', style: textTheme.titleSmall),
+                      const SizedBox(height: AppSpacing.xs),
+                      if (plant.dangerousParts.isEmpty)
+                        Text(
+                          'None known (non-toxic)',
+                          style: textTheme.bodyMedium,
+                        )
+                      else
+                        Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xs,
+                          children: [
+                            for (final part in plant.dangerousParts)
+                              Chip(
+                                avatar: Icon(
+                                  Icons.warning_amber_rounded,
+                                  size: 16,
+                                  color: colorScheme.error,
+                                ),
+                                label: Text(part),
+                              ),
+                          ],
+                        ),
+                      const SizedBox(height: AppSpacing.sm),
                       Text('Toxic principles', style: textTheme.titleSmall),
                       const SizedBox(height: 2),
                       Text(plant.toxicPrinciples, style: textTheme.bodyMedium),
                       const SizedBox(height: AppSpacing.sm),
-                      Text('Possible symptoms', style: textTheme.titleSmall),
-                      const SizedBox(height: 2),
-                      Text(plant.symptoms, style: textTheme.bodyMedium),
+                      Text('Possible symptoms by pet', style: textTheme.titleSmall),
+                      const SizedBox(height: AppSpacing.xs),
+                      for (final pet in PetType.values) ...[
+                        Row(
+                          crossAxisAlignment: .start,
+                          children: [
+                            Icon(pet.icon, size: 16, color: colorScheme.primary),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: RichText(
+                                text: TextSpan(
+                                  style: textTheme.bodyMedium,
+                                  children: [
+                                    TextSpan(
+                                      text: '${pet.label}: ',
+                                      style: textTheme.labelMedium,
+                                    ),
+                                    TextSpan(text: plant.symptomsFor(pet)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.xxs),
+                      ],
                       const SizedBox(height: AppSpacing.sm),
                       Text('Notes', style: textTheme.titleSmall),
                       const SizedBox(height: 2),

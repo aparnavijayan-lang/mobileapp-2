@@ -10,6 +10,7 @@
       "birds": "safe"
     },
     "toxicPrinciples": "None known",
+    "dangerousParts": [],
     "symptoms": "Non-toxic; mild stomach upset possible if large amounts are eaten.",
     "notes": "Widely regarded as a safe hanging houseplant for homes with dogs, cats, and birds."
   },
@@ -94,6 +95,7 @@
       "birds": "caution"
     },
     "toxicPrinciples": "Linalool and linalyl acetate",
+    "dangerousParts": ["Flowers", "Leaves", "Stems"],
     "symptoms": "Nausea, vomiting, reduced appetite if large amounts are ingested.",
     "notes": "Small nibbles rarely cause severe harm, but concentrated essential oils are much more hazardous."
   },
@@ -108,6 +110,7 @@
       "birds": "caution"
     },
     "toxicPrinciples": "Saponins and anthraquinones",
+    "dangerousParts": ["Leaves", "Sap"],
     "symptoms": "Vomiting, diarrhea, lethargy, and dark urine.",
     "notes": "The outer green rind/latex is irritating; keep potted plants out of reach."
   },
@@ -122,6 +125,7 @@
       "birds": "caution"
     },
     "toxicPrinciples": "Saponins",
+    "dangerousParts": ["Leaves", "Roots"],
     "symptoms": "Nausea, vomiting, and diarrhea.",
     "notes": "Mildly toxic if chewed; place on higher shelves."
   },
@@ -150,7 +154,13 @@
       "birds": "toxic"
     },
     "toxicPrinciples": "Insoluble calcium oxalates",
+    "dangerousParts": ["Leaves", "Stems", "Roots"],
     "symptoms": "Oral irritation, drooling, pawing at mouth, vomiting, difficulty swallowing.",
+    "symptomsByPet": {
+      "dogs": "Drooling, pawing at mouth, vomiting, and oral irritation.",
+      "cats": "Excessive drooling, mouth pain, vomiting, and difficulty swallowing.",
+      "birds": "Beak rubbing, head shaking, crop irritation, and regurgitation."
+    },
     "notes": "Very common trailing houseplant; keep hanging vines well above pet reach."
   },
   {
@@ -206,7 +216,13 @@
       "birds": "toxic"
     },
     "toxicPrinciples": "Unidentified nephrotoxin (cats)",
+    "dangerousParts": ["Flowers", "Leaves", "Stems", "Roots", "Pollen"],
     "symptoms": "Severe acute kidney failure in cats; vomiting and lethargy.",
+    "symptomsByPet": {
+      "dogs": "Mild stomach upset, drooling, or occasional vomiting.",
+      "cats": "Severe acute kidney failure, vomiting, lethargy, and loss of appetite.",
+      "birds": "Lethargy, regurgitation, and digestive distress."
+    },
     "notes": "EMERGENCY for cats: even pollen, water from the vase, or a small leaf bite can be fatal."
   },
   {
@@ -220,7 +236,13 @@
       "birds": "toxic"
     },
     "toxicPrinciples": "Cycasin",
+    "dangerousParts": ["Seeds", "Leaves", "Roots", "Stems"],
     "symptoms": "Severe vomiting, bloody stool, jaundice, seizures, liver failure.",
+    "symptomsByPet": {
+      "dogs": "Severe vomiting, bloody diarrhea, lethargy, seizures, and liver failure.",
+      "cats": "Vomiting, dark stool, jaundice, tremors, and acute liver damage.",
+      "birds": "Weakness, regurgitation, diarrhea, and acute hepatic distress."
+    },
     "notes": "HIGHLY TOXIC: all parts—especially seeds—can be fatal. Seek emergency vet care immediately."
   },
   {
