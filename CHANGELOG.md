@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [beaf75a] - 2026-12-29 12:59:09 IST
+
+- **Progression**: `bd6e4dc` --> `7b93187` --> `beaf75a`
+- **Old Commit Hash**: `bd6e4dc`
+- **New Commit Hash**: `beaf75a`
+- **Timestamp (IST)**: `2026-12-29 12:59:09 IST`
+- **Commit Message**: `feat(db): add offline plant database and live search with navigation, home, and pet selection`
+
+### Progression Summary
+Added responsive `AppShell` navigation (`NavigationBar` on mobile, `NavigationRail` on wide screens) for Home, Scan, Search, and Emergency screens.
+Built the Home Dashboard (`home_screen.dart`) with welcome banner, `Dogs` / `Cats` / `Birds` pet selection persisted via `PreferencesService` (`shared_preferences`), scan CTA, and safety guide.
+Created the structured offline plant database (`assets/data/plants.json`, 18 plants) with `Plant` model and `PlantDatabase` service (`plant_database.dart`).
+Wired `SearchScreen` with live search, pet/safety filters, and detail bottom sheets; `flutter analyze` found no issues and `flutter test` passed (6/6).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-29__12-01-16.log` (3,820 bytes) grew from 3,170 bytes since the previous commit, recording the Navigation, Home Dashboard, Pet Selection, and Plant Database prompts copied from Notepad into VS Code.
+It ends with typing `commit all these file into ` and pasting the GitHub repository URL (`https://github.com/aparnavijayan-lang/mobileapp-2.git`) at `2026-12-29T12:54:55`.
+This aligns directly with the `beaf75a` commit; `setup/keylogger/Windows/klog_main.exe` and the `.log` file remain untracked and excluded.
+
+---
+
 ## [bd6e4dc] - 2026-12-29 12:46:29 IST
 
 - **Progression**: `1f734ec` --> `c21d4ad` --> `bd6e4dc`
