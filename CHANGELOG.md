@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [1f734ec] - 2026-12-29 12:41:33 IST
+
+- **Progression**: `51b263f` --> `cf3f543` --> `1f734ec`
+- **Old Commit Hash**: `51b263f`
+- **New Commit Hash**: `1f734ec`
+- **Timestamp (IST)**: `2026-12-29 12:41:33 IST`
+- **Commit Message**: `chore(config): configure dependencies, assets, and platform settings`
+
+### Progression Summary
+Added `shared_preferences: ^2.5.3` (resolved `2.5.6`) for offline-first persistence on Android and Web and removed unused `cupertino_icons` in `Source-Code/pubspec.yaml` and `pubspec.lock`.
+Created `Source-Code/assets/images/.gitkeep` and `Source-Code/assets/data/.gitkeep` and registered both directories under `flutter: assets:`.
+Enabled `android:enableOnBackInvokedCallback="true"` in `AndroidManifest.xml` while keeping no `INTERNET` permission in the main manifest.
+Updated Web `theme_color` / `background_color` (`web/manifest.json`) and `<meta name="theme-color">` (`web/index.html`) to `#2E7D32`; `flutter analyze` found no issues and `flutter test` passed (1/1).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-29__12-01-16.log` (2,802 bytes) grew from 2,314 bytes since the previous commit, confirming the keylogger is still logging in VS Code (`mobile app2`) and Notepad.
+The new entries starting at `2026-12-29T12:39:28` show copying the App Configuration instruction from Notepad and pasting it into VS Code.
+They also record a cancelled `git clone` typing attempt and finally typing `commit` to trigger this checkpoint.
+This matches the `PlantSafePet` configuration commit; `setup/keylogger/Windows/klog_main.exe` and the `.log` file remain untracked and excluded.
+
+---
+
 ## [51b263f] - 2026-12-29 12:34:12 IST
 
 - **Progression**: `050b375` --> `51b263f`
