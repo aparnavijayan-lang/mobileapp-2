@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:plant_safe_pet/main.dart';
+import 'package:plant_safe_pet/models/history_entry.dart';
 import 'package:plant_safe_pet/models/pet_type.dart';
 import 'package:plant_safe_pet/screens/scan_screen.dart';
+import 'package:plant_safe_pet/services/history_service.dart';
 import 'package:plant_safe_pet/services/image_picker_service.dart';
 import 'package:plant_safe_pet/services/plant_database.dart';
 import 'package:plant_safe_pet/services/toxicity_checker.dart';
@@ -43,6 +45,16 @@ void main() {
       safetyFilter: SafetyLevel.safe,
     );
     expect(safeForBirds.any((p) => p.commonName == 'Spider Plant'), isTrue);
+
+    final alternatives = await db.safeAlternativesFor(
+      PetType.cats,
+      excludePlantId: 'easter-lily',
+    );
+    expect(alternatives, isNotEmpty);
+    expect(
+      alternatives.every((p) => p.levelFor(PetType.cats) == SafetyLevel.safe),
+      isTrue,
+    );
   });
 
   test('ToxicityChecker checks Dogs, Cats, and Birds separately and returns Unknown for missing plants', () async {
@@ -59,6 +71,26 @@ void main() {
     expect(unknown.statusFor(PetType.dogs), SafetyLevel.unknown);
     expect(unknown.statusFor(PetType.cats), SafetyLevel.unknown);
     expect(unknown.statusFor(PetType.birds), SafetyLevel.unknown);
+  });
+
+  test('HistoryService saves and loads search and scan entries locally', () async {
+    const historyService = HistoryService();
+    await historyService.addEntry(
+      HistoryEntry(
+        plantName: 'Easter Lily',
+        scientificName: 'Lilium longiflorum',
+        petType: PetType.cats,
+        safetyLevel: SafetyLevel.toxic,
+        source: 'scan',
+        timestamp: DateTime(2026, 12, 30),
+      ),
+    );
+
+    final loaded = await historyService.loadHistory();
+    expect(loaded.length, 1);
+    expect(loaded.first.plantName, 'Easter Lily');
+    expect(loaded.first.safetyLevel, SafetyLevel.toxic);
+    expect(loaded.first.source, 'scan');
   });
 
   testWidgets('Home dashboard supports Dogs, Cats, and Birds selection and persists state', (
@@ -164,9 +196,17 @@ void main() {
     expect(find.text('Spider Plant'), findsOneWidget);
 
     await tester.tap(find.text('Emergency'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Emergency Help'), findsOneWidget);
     expect(find.text('Act quickly'), findsOneWidget);
+    expect(find.text('Check suspected plant'), findsOneWidget);
+    expect(find.text('Immediate steps'), findsOneWidget);
+    await tester.drag(find.byType(ListView).last, const Offset(0, -500));
+    await tester.pumpAndSettle();
+    expect(find.text('Veterinary contact guidance'), findsOneWidget);
   });
 
   testWidgets('Wide layout switches to NavigationRail', (
@@ -212,6 +252,9 @@ void main() {
     expect(find.text('Choose from gallery'), findsOneWidget);
 
     await tester.tap(find.text('Take photo'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
     await tester.pumpAndSettle();
     expect(find.text('camera_leaf.png'), findsOneWidget);
     expect(find.text('Retake photo'), findsOneWidget);
@@ -221,8 +264,22 @@ void main() {
     expect(find.text('Identify a plant'), findsOneWidget);
 
     await tester.tap(find.text('Choose from gallery'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
     await tester.pumpAndSettle();
     expect(find.text('gallery_lily.png'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Easter Lily');
+    await tester.tap(find.text('Check'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Easter Lily'), findsWidgets);
+    expect(find.text('Cats: Toxic'), findsOneWidget);
+    expect(find.text('Pet-safe alternatives for Dogs'), findsOneWidget);
+    expect(find.text('View full details'), findsOneWidget);
   });
 }
 

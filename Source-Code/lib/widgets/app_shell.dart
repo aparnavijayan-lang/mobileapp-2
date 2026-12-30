@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/history_entry.dart';
 import '../models/pet_type.dart';
 import '../screens/emergency_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/scan_screen.dart';
 import '../screens/search_screen.dart';
+import '../services/history_service.dart';
 import '../services/preferences_service.dart';
 import '../theme/app_styles.dart';
 
@@ -56,10 +58,12 @@ class AppShell extends StatefulWidget {
     super.key,
     this.initialIndex = 0,
     this.preferencesService = const PreferencesService(),
+    this.historyService = const HistoryService(),
   });
 
   final int initialIndex;
   final PreferencesService preferencesService;
+  final HistoryService historyService;
 
   static const double railBreakpoint = 640;
   static const double extendedRailBreakpoint = 1000;
@@ -72,18 +76,29 @@ class _AppShellState extends State<AppShell> {
   late int _selectedIndex =
       widget.initialIndex.clamp(0, AppTab.values.length - 1);
   PetType _selectedPet = .dogs;
+  List<HistoryEntry> _history = const [];
 
   @override
   void initState() {
     super.initState();
-    _loadSavedPet();
+    _loadSavedState();
   }
 
-  Future<void> _loadSavedPet() async {
+  Future<void> _loadSavedState() async {
     final saved = await widget.preferencesService.loadSelectedPet();
+    final history = await widget.historyService.loadHistory();
     if (!mounted) return;
     setState(() {
       _selectedPet = saved;
+      _history = history;
+    });
+  }
+
+  Future<void> _recordHistory(HistoryEntry entry) async {
+    final updated = await widget.historyService.addEntry(entry);
+    if (!mounted) return;
+    setState(() {
+      _history = updated;
     });
   }
 
@@ -110,13 +125,18 @@ class _AppShellState extends State<AppShell> {
         selectedPet: _selectedPet,
         onSelectPet: _onSelectPet,
         onNavigate: _onSelectTab,
+        recentHistory: _history,
       ),
-      const ScanScreen(),
+      ScanScreen(
+        selectedPet: _selectedPet,
+        onRecordHistory: _recordHistory,
+      ),
       SearchScreen(
         selectedPet: _selectedPet,
         onSelectPet: _onSelectPet,
+        onRecordHistory: _recordHistory,
       ),
-      const EmergencyScreen(),
+      EmergencyScreen(selectedPet: _selectedPet),
     ];
 
     return LayoutBuilder(

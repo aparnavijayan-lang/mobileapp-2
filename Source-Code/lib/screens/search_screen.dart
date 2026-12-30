@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/history_entry.dart';
 import '../models/pet_type.dart';
 import '../models/plant.dart';
 import '../services/plant_database.dart';
@@ -14,11 +15,13 @@ class SearchScreen extends StatefulWidget {
     required this.selectedPet,
     required this.onSelectPet,
     this.database,
+    this.onRecordHistory,
   });
 
   final PetType selectedPet;
   final ValueChanged<PetType> onSelectPet;
   final PlantDatabase? database;
+  final ValueChanged<HistoryEntry>? onRecordHistory;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -60,6 +63,16 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _showPlantDetails(Plant plant) {
+    widget.onRecordHistory?.call(
+      HistoryEntry(
+        plantName: plant.commonName,
+        scientificName: plant.scientificName,
+        petType: widget.selectedPet,
+        safetyLevel: plant.levelFor(widget.selectedPet),
+        source: 'search',
+        timestamp: DateTime.now(),
+      ),
+    );
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => PlantDetailScreen(

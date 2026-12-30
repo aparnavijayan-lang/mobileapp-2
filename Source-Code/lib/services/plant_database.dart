@@ -40,4 +40,21 @@ class PlantDatabase {
       return true;
     }).toList(growable: false);
   }
+
+  /// Returns up to [limit] plants marked [SafetyLevel.safe] for [pet].
+  Future<List<Plant>> safeAlternativesFor(
+    PetType pet, {
+    String? excludePlantId,
+    int limit = 4,
+  }) async {
+    final plants = await load();
+    return plants
+        .where(
+          (plant) =>
+              plant.id != excludePlantId &&
+              plant.levelFor(pet) == SafetyLevel.safe,
+        )
+        .take(limit)
+        .toList(growable: false);
+  }
 }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/history_entry.dart';
 import '../models/pet_type.dart';
 import '../theme/app_styles.dart';
 
@@ -11,11 +12,13 @@ class HomeScreen extends StatelessWidget {
     required this.selectedPet,
     required this.onSelectPet,
     this.onNavigate,
+    this.recentHistory = const [],
   });
 
   final PetType selectedPet;
   final ValueChanged<PetType> onSelectPet;
   final ValueChanged<int>? onNavigate;
+  final List<HistoryEntry> recentHistory;
 
   @override
   Widget build(BuildContext context) {
@@ -141,6 +144,25 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
         ),
+        if (recentHistory.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          Container(
+            padding: AppSpacing.cardPadding,
+            decoration: AppStyles.cardDecoration(context),
+            child: Column(
+              crossAxisAlignment: .start,
+              children: [
+                Text('Recent checks', style: textTheme.titleMedium),
+                const SizedBox(height: AppSpacing.xs),
+                for (final entry in recentHistory.take(5)) ...[
+                  _HistoryRow(entry: entry),
+                  if (entry != recentHistory.take(5).last)
+                    const Divider(height: AppSpacing.md),
+                ],
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.md),
         Card(
           child: ListTile(
@@ -206,6 +228,57 @@ class _WelcomeBanner extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _HistoryRow extends StatelessWidget {
+  const _HistoryRow({required this.entry});
+
+  final HistoryEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final style = SafetyStyle.of(context, entry.safetyLevel);
+    final date = entry.timestamp;
+    final dateText =
+        '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
+    return Row(
+      children: [
+        Icon(
+          entry.source == 'scan'
+              ? Icons.qr_code_scanner_rounded
+              : Icons.search_rounded,
+          size: 18,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              Text(entry.plantName, style: textTheme.titleSmall),
+              Text(
+                '${entry.petType.label} • $dateText',
+                style: textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+        Container(
+          padding: AppSpacing.badgePadding,
+          decoration: AppStyles.safetyBadgeDecoration(
+            context,
+            entry.safetyLevel,
+          ),
+          child: Text(
+            style.label,
+            style: textTheme.labelSmall?.copyWith(color: style.foreground),
+          ),
+        ),
+      ],
     );
   }
 }
