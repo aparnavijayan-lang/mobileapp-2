@@ -4,6 +4,24 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [dcf9751] - 2026-12-30 21:23:09 IST
+
+- **Progression**: `abcbedc` --> `5ddefba` --> `dcf9751`
+- **Old Commit Hash**: `abcbedc`
+- **New Commit Hash**: `dcf9751`
+- **Timestamp (IST)**: `2026-12-30 21:23:09 IST`
+- **Commit Message**: `docs(readme): add full PlantSafePet project documentation`
+
+### Progression Summary
+Updated `README.md` with the complete PlantSafePet project specification: App Name, Description, Five Main Features, Sequence of Coding, Technical Aspects, Outcomes, End-User Distribution, Workflow, and Future Enhancements.
+Kept the Running, Testing, and Release Builds sections in `README.md`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-30__21-02-37.log` covers this session, recording the APK/localhost request and pasting the full PlantSafePet documentation with `commit these in README.md`.
+`setup/keylogger/Windows/klog_main.exe`, `apk/plant_safe_pet-1.0.0.apk`, and the `.log` files remain untracked and excluded from the commit.
+
+---
+
 ## [abcbedc] - 2026-12-30 21:16:14 IST
 
 - **Progression**: `747c41f` --> `787d75f` --> `abcbedc`
