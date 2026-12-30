@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [abcbedc] - 2026-12-30 21:16:14 IST
+
+- **Progression**: `747c41f` --> `787d75f` --> `abcbedc`
+- **Old Commit Hash**: `747c41f`
+- **New Commit Hash**: `abcbedc`
+- **Timestamp (IST)**: `2026-12-30 21:16:14 IST`
+- **Commit Message**: `docs(readme): document PlantSafePet features, structure, and build steps`
+
+### Progression Summary
+Added unit and widget tests in `Source-Code/test/widget_test.dart` covering `PetType.fromStorageValue`, `PlantDatabase.search` (aliases & symptoms), and `ScanScreen` unknown-plant handling.
+Verified release builds for Web (`flutter build web --release`) and Android (`flutter build apk --release`, `48.2 MB`), and copied the APK to `apk/plant_safe_pet-1.0.0.apk` (kept untracked).
+Updated `README.md` with PlantSafePet features, project structure, and run/test/build instructions; `flutter analyze` found no issues and `flutter test` passed (14/14).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-30__21-02-37.log` is the latest session log covering the test additions, Web/Android release build verification, README review, and `commit these files` prompts.
+`setup/keylogger/Windows/klog_main.exe`, `apk/plant_safe_pet-1.0.0.apk`, and the `.log` files remain untracked and excluded from the commit.
+
+---
+
 ## [747c41f] - 2026-12-30 21:04:27 IST
 
 - **Progression**: `5cb150b` --> `94d3b05` --> `747c41f`
