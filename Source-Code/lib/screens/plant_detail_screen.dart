@@ -6,26 +6,56 @@ import '../theme/app_styles.dart';
 
 /// Detailed view showing plant name, visual header, scientific name,
 /// description, identification details, and per-pet toxicity guidance.
-class PlantDetailScreen extends StatelessWidget {
+class PlantDetailScreen extends StatefulWidget {
   const PlantDetailScreen({
     super.key,
     required this.plant,
     required this.selectedPet,
+    this.isFavorite = false,
+    this.onToggleFavorite,
   });
 
   final Plant plant;
   final PetType selectedPet;
+  final bool isFavorite;
+  final VoidCallback? onToggleFavorite;
+
+  @override
+  State<PlantDetailScreen> createState() => _PlantDetailScreenState();
+}
+
+class _PlantDetailScreenState extends State<PlantDetailScreen> {
+  late bool _isFavorite = widget.isFavorite;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
-    final activeLevel = plant.levelFor(selectedPet);
+    final activeLevel = widget.plant.levelFor(widget.selectedPet);
     final activeStyle = SafetyStyle.of(context, activeLevel);
 
     return Scaffold(
-      appBar: AppBar(title: Text(plant.commonName)),
+      appBar: AppBar(
+        title: Text(widget.plant.commonName),
+        actions: [
+          if (widget.onToggleFavorite != null)
+            IconButton(
+              tooltip:
+                  _isFavorite ? 'Remove from favorites' : 'Save to favorites',
+              icon: Icon(
+                _isFavorite
+                    ? Icons.favorite_rounded
+                    : Icons.favorite_border_rounded,
+                color: _isFavorite ? colorScheme.error : null,
+              ),
+              onPressed: () {
+                setState(() => _isFavorite = !_isFavorite);
+                widget.onToggleFavorite!();
+              },
+            ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -59,14 +89,14 @@ class PlantDetailScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
-                        plant.commonName,
+                        widget.plant.commonName,
                         style: textTheme.headlineSmall?.copyWith(
                           color: colorScheme.onPrimaryContainer,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        plant.scientificName,
+                        widget.plant.scientificName,
                         style: textTheme.titleMedium?.copyWith(
                           fontStyle: .italic,
                           color: colorScheme.onPrimaryContainer.withValues(
@@ -74,10 +104,10 @@ class PlantDetailScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (plant.aliases.isNotEmpty) ...[
+                      if (widget.plant.aliases.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.xxs),
                         Text(
-                          'Also known as: ${plant.aliases.join(', ')}',
+                          'Also known as: ${widget.plant.aliases.join(', ')}',
                           style: textTheme.bodySmall?.copyWith(
                             color: colorScheme.onPrimaryContainer.withValues(
                               alpha: 0.78,
@@ -102,7 +132,7 @@ class PlantDetailScreen extends StatelessWidget {
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              '${selectedPet.label}: ${activeStyle.label}',
+                              '${widget.selectedPet.label}: ${activeStyle.label}',
                               style: textTheme.labelMedium?.copyWith(
                                 color: activeStyle.foreground,
                               ),
@@ -117,13 +147,13 @@ class PlantDetailScreen extends StatelessWidget {
                 _DetailSectionCard(
                   icon: Icons.info_outline_rounded,
                   title: 'Description',
-                  body: plant.description,
+                  body: widget.plant.description,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 _DetailSectionCard(
                   icon: Icons.biotech_outlined,
                   title: 'Identification details',
-                  body: plant.identificationTips,
+                  body: widget.plant.identificationTips,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Container(
@@ -141,14 +171,14 @@ class PlantDetailScreen extends StatelessWidget {
                           for (final pet in PetType.values)
                             _PetSafetyBadge(
                               pet: pet,
-                              level: plant.levelFor(pet),
+                              level: widget.plant.levelFor(pet),
                             ),
                         ],
                       ),
                       const Divider(height: AppSpacing.lg),
                       Text('Dangerous plant parts', style: textTheme.titleSmall),
                       const SizedBox(height: AppSpacing.xs),
-                      if (plant.dangerousParts.isEmpty)
+                      if (widget.plant.dangerousParts.isEmpty)
                         Text(
                           'None known (non-toxic)',
                           style: textTheme.bodyMedium,
@@ -158,7 +188,7 @@ class PlantDetailScreen extends StatelessWidget {
                           spacing: AppSpacing.xs,
                           runSpacing: AppSpacing.xs,
                           children: [
-                            for (final part in plant.dangerousParts)
+                            for (final part in widget.plant.dangerousParts)
                               Chip(
                                 avatar: Icon(
                                   Icons.warning_amber_rounded,
@@ -172,7 +202,7 @@ class PlantDetailScreen extends StatelessWidget {
                       const SizedBox(height: AppSpacing.sm),
                       Text('Toxic principles', style: textTheme.titleSmall),
                       const SizedBox(height: 2),
-                      Text(plant.toxicPrinciples, style: textTheme.bodyMedium),
+                      Text(widget.plant.toxicPrinciples, style: textTheme.bodyMedium),
                       const SizedBox(height: AppSpacing.sm),
                       Text('Possible symptoms by pet', style: textTheme.titleSmall),
                       const SizedBox(height: AppSpacing.xs),
@@ -191,7 +221,7 @@ class PlantDetailScreen extends StatelessWidget {
                                       text: '${pet.label}: ',
                                       style: textTheme.labelMedium,
                                     ),
-                                    TextSpan(text: plant.symptomsFor(pet)),
+                                    TextSpan(text: widget.plant.symptomsFor(pet)),
                                   ],
                                 ),
                               ),
@@ -203,7 +233,7 @@ class PlantDetailScreen extends StatelessWidget {
                       const SizedBox(height: AppSpacing.sm),
                       Text('Notes', style: textTheme.titleSmall),
                       const SizedBox(height: 2),
-                      Text(plant.notes, style: textTheme.bodyMedium),
+                      Text(widget.plant.notes, style: textTheme.bodyMedium),
                     ],
                   ),
                 ),

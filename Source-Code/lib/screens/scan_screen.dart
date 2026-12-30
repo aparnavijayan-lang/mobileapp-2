@@ -253,7 +253,7 @@ class _ScanScreenState extends State<ScanScreen> {
                     onPressed: _isChecking
                         ? null
                         : () => _runToxicityCheck(_nameController.text),
-                    child: const Text('Check'),
+                    child: Text(_isChecking ? 'Checking...' : 'Check'),
                   ),
                 ],
               ),

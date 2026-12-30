@@ -2,11 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/history_entry.dart';
 import '../models/pet_type.dart';
+import '../models/plant.dart';
 import '../screens/emergency_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/scan_screen.dart';
 import '../screens/search_screen.dart';
+import '../services/favorites_service.dart';
 import '../services/history_service.dart';
+import '../services/plant_database.dart';
 import '../services/preferences_service.dart';
 import '../theme/app_styles.dart';
 
@@ -59,11 +62,13 @@ class AppShell extends StatefulWidget {
     this.initialIndex = 0,
     this.preferencesService = const PreferencesService(),
     this.historyService = const HistoryService(),
+    this.favoritesService = const FavoritesService(),
   });
 
   final int initialIndex;
   final PreferencesService preferencesService;
   final HistoryService historyService;
+  final FavoritesService favoritesService;
 
   static const double railBreakpoint = 640;
   static const double extendedRailBreakpoint = 1000;
@@ -77,6 +82,9 @@ class _AppShellState extends State<AppShell> {
       widget.initialIndex.clamp(0, AppTab.values.length - 1);
   PetType _selectedPet = .dogs;
   List<HistoryEntry> _history = const [];
+  Set<String> _favoriteIds = const {};
+  List<Plant> _allPlants = const [];
+  ReminderSettings _reminderSettings = const ReminderSettings();
 
   @override
   void initState() {
@@ -86,11 +94,29 @@ class _AppShellState extends State<AppShell> {
 
   Future<void> _loadSavedState() async {
     final saved = await widget.preferencesService.loadSelectedPet();
-    final history = await widget.historyService.loadHistory();
+    final reminders = await widget.preferencesService.loadReminderSettings();
     if (!mounted) return;
     setState(() {
       _selectedPet = saved;
+      _reminderSettings = reminders;
+    });
+
+    final history = await widget.historyService.loadHistory();
+    final favorites = await widget.favoritesService.loadFavoriteIds();
+    final plants = await PlantDatabase().load();
+    if (!mounted) return;
+    setState(() {
       _history = history;
+      _favoriteIds = favorites;
+      _allPlants = plants;
+    });
+  }
+
+  Future<void> _toggleFavorite(String plantId) async {
+    final updated = await widget.favoritesService.toggleFavorite(plantId);
+    if (!mounted) return;
+    setState(() {
+      _favoriteIds = updated;
     });
   }
 
@@ -110,6 +136,13 @@ class _AppShellState extends State<AppShell> {
     await widget.preferencesService.saveSelectedPet(petType);
   }
 
+  Future<void> _updateReminders(ReminderSettings settings) async {
+    setState(() {
+      _reminderSettings = settings;
+    });
+    await widget.preferencesService.saveReminderSettings(settings);
+  }
+
   void _onSelectTab(int index) {
     if (index == _selectedIndex) return;
     setState(() {
@@ -126,6 +159,11 @@ class _AppShellState extends State<AppShell> {
         onSelectPet: _onSelectPet,
         onNavigate: _onSelectTab,
         recentHistory: _history,
+        favoritePlants: _allPlants
+            .where((p) => _favoriteIds.contains(p.id))
+            .toList(growable: false),
+        reminderSettings: _reminderSettings,
+        onUpdateReminders: _updateReminders,
       ),
       ScanScreen(
         selectedPet: _selectedPet,
@@ -135,6 +173,8 @@ class _AppShellState extends State<AppShell> {
         selectedPet: _selectedPet,
         onSelectPet: _onSelectPet,
         onRecordHistory: _recordHistory,
+        favoriteIds: _favoriteIds,
+        onToggleFavorite: _toggleFavorite,
       ),
       EmergencyScreen(selectedPet: _selectedPet),
     ];

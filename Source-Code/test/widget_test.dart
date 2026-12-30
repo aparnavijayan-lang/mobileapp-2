@@ -8,9 +8,11 @@ import 'package:plant_safe_pet/main.dart';
 import 'package:plant_safe_pet/models/history_entry.dart';
 import 'package:plant_safe_pet/models/pet_type.dart';
 import 'package:plant_safe_pet/screens/scan_screen.dart';
+import 'package:plant_safe_pet/services/favorites_service.dart';
 import 'package:plant_safe_pet/services/history_service.dart';
 import 'package:plant_safe_pet/services/image_picker_service.dart';
 import 'package:plant_safe_pet/services/plant_database.dart';
+import 'package:plant_safe_pet/services/preferences_service.dart';
 import 'package:plant_safe_pet/services/toxicity_checker.dart';
 import 'package:plant_safe_pet/theme/app_colors.dart';
 import 'package:plant_safe_pet/theme/app_styles.dart';
@@ -91,6 +93,34 @@ void main() {
     expect(loaded.first.plantName, 'Easter Lily');
     expect(loaded.first.safetyLevel, SafetyLevel.toxic);
     expect(loaded.first.source, 'scan');
+  });
+
+  test('FavoritesService saves and toggles favorite plant IDs', () async {
+    const favoritesService = FavoritesService();
+    final added = await favoritesService.toggleFavorite('spider-plant');
+    expect(added.contains('spider-plant'), isTrue);
+
+    final loaded = await favoritesService.loadFavoriteIds();
+    expect(loaded.contains('spider-plant'), isTrue);
+
+    final removed = await favoritesService.toggleFavorite('spider-plant');
+    expect(removed.contains('spider-plant'), isFalse);
+  });
+
+  test('PreferencesService saves and loads ReminderSettings', () async {
+    const prefsService = PreferencesService();
+    await prefsService.saveReminderSettings(
+      const ReminderSettings(
+        remindersEnabled: false,
+        seasonalAlertsEnabled: false,
+        weeklyCheckEnabled: true,
+      ),
+    );
+
+    final loaded = await prefsService.loadReminderSettings();
+    expect(loaded.remindersEnabled, isFalse);
+    expect(loaded.seasonalAlertsEnabled, isFalse);
+    expect(loaded.weeklyCheckEnabled, isTrue);
   });
 
   testWidgets('Home dashboard supports Dogs, Cats, and Birds selection and persists state', (

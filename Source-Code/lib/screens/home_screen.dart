@@ -2,7 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/history_entry.dart';
 import '../models/pet_type.dart';
+import '../models/plant.dart';
+import '../services/preferences_service.dart';
 import '../theme/app_styles.dart';
+import 'plant_detail_screen.dart';
 
 /// Clean Home Dashboard featuring welcome banner, pet selector,
 /// primary scan button, and concise plant safety guidance.
@@ -13,12 +16,18 @@ class HomeScreen extends StatelessWidget {
     required this.onSelectPet,
     this.onNavigate,
     this.recentHistory = const [],
+    this.favoritePlants = const [],
+    this.reminderSettings = const ReminderSettings(),
+    this.onUpdateReminders,
   });
 
   final PetType selectedPet;
   final ValueChanged<PetType> onSelectPet;
   final ValueChanged<int>? onNavigate;
   final List<HistoryEntry> recentHistory;
+  final List<Plant> favoritePlants;
+  final ReminderSettings reminderSettings;
+  final ValueChanged<ReminderSettings>? onUpdateReminders;
 
   @override
   Widget build(BuildContext context) {
@@ -144,6 +153,41 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
         ),
+        if (favoritePlants.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          Container(
+            padding: AppSpacing.cardPadding,
+            decoration: AppStyles.cardDecoration(context),
+            child: Column(
+              crossAxisAlignment: .start,
+              children: [
+                Text('Favorite plants', style: textTheme.titleMedium),
+                const SizedBox(height: AppSpacing.xs),
+                for (final plant in favoritePlants)
+                  ListTile(
+                    contentPadding: .zero,
+                    leading: Icon(Icons.favorite_rounded, color: colorScheme.error),
+                    title: Text(plant.commonName),
+                    subtitle: Text(
+                      SafetyStyle.of(context, plant.levelFor(selectedPet)).label,
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (context) => PlantDetailScreen(
+                            plant: plant,
+                            selectedPet: selectedPet,
+                            isFavorite: true,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+              ],
+            ),
+          ),
+        ],
         if (recentHistory.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
           Container(
@@ -164,6 +208,14 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
         const SizedBox(height: AppSpacing.md),
+        _RemindersCard(
+          selectedPet: selectedPet,
+          settings: reminderSettings,
+          onOpenSettings: onUpdateReminders == null
+              ? null
+              : () => _showReminderSettings(context),
+        ),
+        const SizedBox(height: AppSpacing.md),
         Card(
           child: ListTile(
             leading: Icon(Icons.emergency_outlined, color: colorScheme.error),
@@ -175,6 +227,16 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  void _showReminderSettings(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (context) => _ReminderSettingsSheet(
+        initialSettings: reminderSettings,
+        onChanged: onUpdateReminders!,
+      ),
     );
   }
 }
@@ -225,6 +287,155 @@ class _WelcomeBanner extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RemindersCard extends StatelessWidget {
+  const _RemindersCard({
+    required this.selectedPet,
+    required this.settings,
+    this.onOpenSettings,
+  });
+
+  final PetType selectedPet;
+  final ReminderSettings settings;
+  final VoidCallback? onOpenSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: AppSpacing.cardPadding,
+      decoration: AppStyles.cardDecoration(context),
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.notifications_active_outlined,
+                color: colorScheme.primary,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text('Safety reminders', style: textTheme.titleMedium),
+              ),
+              if (onOpenSettings != null)
+                IconButton(
+                  tooltip: 'Notification settings',
+                  icon: const Icon(Icons.tune_rounded),
+                  onPressed: onOpenSettings,
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          if (!settings.remindersEnabled)
+            Text(
+              'Plant safety reminders are currently paused. Tap the settings icon to enable them.',
+              style: textTheme.bodySmall,
+            )
+          else ...[
+            Text(
+              '• Keep bouquets and new houseplants out of ${selectedPet.label.toLowerCase()}\' reach until checked.',
+              style: textTheme.bodySmall,
+            ),
+            if (settings.seasonalAlertsEnabled) ...[
+              const SizedBox(height: 4),
+              Text(
+                '• Seasonal alert: watch for lilies, poinsettias, and sago palm.',
+                style: textTheme.bodySmall,
+              ),
+            ],
+            if (settings.weeklyCheckEnabled) ...[
+              const SizedBox(height: 4),
+              Text(
+                '• Weekly check: inspect low shelves and hanging vines.',
+                style: textTheme.bodySmall,
+              ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ReminderSettingsSheet extends StatefulWidget {
+  const _ReminderSettingsSheet({
+    required this.initialSettings,
+    required this.onChanged,
+  });
+
+  final ReminderSettings initialSettings;
+  final ValueChanged<ReminderSettings> onChanged;
+
+  @override
+  State<_ReminderSettingsSheet> createState() => _ReminderSettingsSheetState();
+}
+
+class _ReminderSettingsSheetState extends State<_ReminderSettingsSheet> {
+  late ReminderSettings _settings = widget.initialSettings;
+
+  void _update(ReminderSettings next) {
+    setState(() => _settings = next);
+    widget.onChanged(next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: const .fromLTRB(
+        AppSpacing.lg,
+        0,
+        AppSpacing.lg,
+        AppSpacing.xl,
+      ),
+      child: Column(
+        mainAxisSize: .min,
+        crossAxisAlignment: .start,
+        children: [
+          Text('Notification & reminder settings', style: textTheme.titleLarge),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(
+            'Preferences are saved locally on this device.',
+            style: textTheme.bodySmall,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SwitchListTile(
+            contentPadding: .zero,
+            title: const Text('Plant safety reminders'),
+            subtitle: const Text('Show safety reminders on your dashboard'),
+            value: _settings.remindersEnabled,
+            onChanged: (value) =>
+                _update(_settings.copyWith(remindersEnabled: value)),
+          ),
+          SwitchListTile(
+            contentPadding: .zero,
+            title: const Text('Seasonal bouquet alerts'),
+            subtitle: const Text('Highlight toxic holiday & gift plants'),
+            value: _settings.seasonalAlertsEnabled,
+            onChanged: _settings.remindersEnabled
+                ? (value) =>
+                    _update(_settings.copyWith(seasonalAlertsEnabled: value))
+                : null,
+          ),
+          SwitchListTile(
+            contentPadding: .zero,
+            title: const Text('Weekly home plant check'),
+            subtitle: const Text('Remind to inspect low shelves and vines'),
+            value: _settings.weeklyCheckEnabled,
+            onChanged: _settings.remindersEnabled
+                ? (value) =>
+                    _update(_settings.copyWith(weeklyCheckEnabled: value))
+                : null,
           ),
         ],
       ),

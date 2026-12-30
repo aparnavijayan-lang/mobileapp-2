@@ -16,12 +16,16 @@ class SearchScreen extends StatefulWidget {
     required this.onSelectPet,
     this.database,
     this.onRecordHistory,
+    this.favoriteIds = const {},
+    this.onToggleFavorite,
   });
 
   final PetType selectedPet;
   final ValueChanged<PetType> onSelectPet;
   final PlantDatabase? database;
   final ValueChanged<HistoryEntry>? onRecordHistory;
+  final Set<String> favoriteIds;
+  final ValueChanged<String>? onToggleFavorite;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -34,6 +38,7 @@ class _SearchScreenState extends State<SearchScreen> {
   String _query = '';
   SafetyLevel? _safetyFilter;
   bool _isLoading = true;
+  String? _loadError;
   TextEditingController? _fieldController;
 
   @override
@@ -43,12 +48,24 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Future<void> _loadPlants() async {
-    final plants = await _database.load();
-    if (!mounted) return;
     setState(() {
-      _allPlants = plants;
-      _isLoading = false;
+      _isLoading = true;
+      _loadError = null;
     });
+    try {
+      final plants = await _database.load();
+      if (!mounted) return;
+      setState(() {
+        _allPlants = plants;
+        _isLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _loadError = 'Unable to load the offline plant database.';
+      });
+    }
   }
 
   List<Plant> get _filteredPlants {
@@ -78,6 +95,10 @@ class _SearchScreenState extends State<SearchScreen> {
         builder: (context) => PlantDetailScreen(
           plant: plant,
           selectedPet: widget.selectedPet,
+          isFavorite: widget.favoriteIds.contains(plant.id),
+          onToggleFavorite: widget.onToggleFavorite == null
+              ? null
+              : () => widget.onToggleFavorite!(plant.id),
         ),
       ),
     );
@@ -233,6 +254,37 @@ class _SearchScreenState extends State<SearchScreen> {
                 'Loading plant database...',
                 style: textTheme.bodyMedium,
               ),
+            ),
+          )
+        else if (_loadError != null)
+          Container(
+            padding: const .symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.xl,
+            ),
+            decoration: AppStyles.cardDecoration(context),
+            child: Column(
+              children: [
+                Icon(
+                  Icons.error_outline_rounded,
+                  size: 40,
+                  color: colorScheme.error,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text('Could not load plants', style: textTheme.titleMedium),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(
+                  _loadError!,
+                  style: textTheme.bodyMedium,
+                  textAlign: .center,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                FilledButton.icon(
+                  onPressed: _loadPlants,
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: const Text('Try again'),
+                ),
+              ],
             ),
           )
         else if (results.isEmpty)
