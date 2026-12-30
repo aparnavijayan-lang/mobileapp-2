@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a77194d] - 2026-12-30 22:14:58 IST
+
+- **Progression**: `dcf9751` --> `4ae9b36` --> `a77194d`
+- **Old Commit Hash**: `dcf9751`
+- **New Commit Hash**: `a77194d`
+- **Timestamp (IST)**: `2026-12-30 22:14:58 IST`
+- **Commit Message**: `feat(api): add 32-plant database, Pl@ntNet API identification, and safety education`
+
+### Progression Summary
+Expanded `assets/data/plants.json` from 18 to 32 common houseplants and garden plants with scientific names, dangerous parts, and per-pet toxicity.
+Added `PlantIdentificationService` (`plant_identification_service.dart`) integrating the Pl@ntNet Identify API v2 (`my-api.plantnet.org`) with confidence scores, error handling, and unconfigured/uncertain state handling (never fabricating results).
+Added **Pet & plant safety basics** educational card on `HomeScreen`, optional Pl@ntNet API key configuration in `PreferencesService` & Settings, and updated `README.md`.
+Expanded `test/widget_test.dart` covering the 32-plant database and `PlantIdentificationService`; `flutter analyze` found no issues and `flutter test` passed (15/15).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-30__21-02-37.log` covers this session.
+`setup/keylogger/Windows/klog_main.exe`, `apk/plant_safe_pet-1.0.0.apk`, and the `.log` files remain untracked and excluded from the commit.
+
+---
+
 ## [dcf9751] - 2026-12-30 21:23:09 IST
 
 - **Progression**: `abcbedc` --> `5ddefba` --> `dcf9751`
