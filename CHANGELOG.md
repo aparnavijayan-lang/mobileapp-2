@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5cb150b] - 2026-12-30 20:51:55 IST
+
+- **Progression**: `3444897` --> `075ade9` --> `5cb150b`
+- **Old Commit Hash**: `3444897`
+- **New Commit Hash**: `5cb150b`
+- **Timestamp (IST)**: `2026-12-30 20:51:55 IST`
+- **Commit Message**: `feat(history): save search and scan results locally with date and safety status`
+
+### Progression Summary
+Connected `ScanScreen` plant identification with `ToxicityChecker` (`Dogs`, `Cats`, `Birds`) and added pet-safe plant recommendations (`PlantDatabase.safeAlternativesFor`).
+Enhanced `EmergencyScreen` with 5 immediate first-aid steps, veterinary contact guidance (ASPCA & Pet Poison Helpline), and quick suspected-plant lookup (`Autocomplete<Plant>`).
+Added `HistoryEntry` (`history_entry.dart`) and `HistoryService` (`history_service.dart`) using `shared_preferences` to save search and scan results locally with date and safety status, displayed under **Recent checks** on `HomeScreen`.
+Expanded `test/widget_test.dart` covering scan toxicity integration, pet-safe alternatives, emergency lookup, and local history; `flutter analyze` found no issues and `flutter test` passed (9/9).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-30__20-01-21.log` is the newest session log, following `2026-12-30__19-36-14.log` and `2026-12-29__15-01-38.log`.
+It covers the scan-toxicity integration, pet-safe alternatives, emergency screen & suspected-plant lookup, local history, and `commit all these files` prompts.
+`setup/keylogger/Windows/klog_main.exe` and the `.log` files remain untracked and excluded from the commit.
+
+---
+
 ## [3444897] - 2026-12-29 15:00:02 IST
 
 - **Progression**: `94c3dbc` --> `b8a844e` --> `3444897`
