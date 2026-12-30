@@ -311,6 +311,48 @@ void main() {
     expect(find.text('Pet-safe alternatives for Dogs'), findsOneWidget);
     expect(find.text('View full details'), findsOneWidget);
   });
+
+  test('PetType.fromStorageValue resolves all pets and defaults to dogs', () {
+    expect(PetType.fromStorageValue('dogs'), PetType.dogs);
+    expect(PetType.fromStorageValue('cats'), PetType.cats);
+    expect(PetType.fromStorageValue('birds'), PetType.birds);
+    expect(PetType.fromStorageValue('invalid'), PetType.dogs);
+    expect(PetType.fromStorageValue(null), PetType.dogs);
+  });
+
+  test('PlantDatabase.search matches aliases and symptoms', () async {
+    final db = PlantDatabase();
+    final byAlias = await db.search("Devil's Ivy", pet: PetType.dogs);
+    expect(byAlias.length, 1);
+    expect(byAlias.first.commonName, 'Pothos');
+
+    final bySymptom = await db.search('kidney failure', pet: PetType.cats);
+    expect(bySymptom.any((p) => p.commonName == 'Easter Lily'), isTrue);
+  });
+
+  testWidgets('ScanScreen displays Unknown status for unrecognized plant', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: const Scaffold(
+          body: ScanScreen(selectedPet: PetType.birds),
+        ),
+      ),
+    );
+
+    await tester.enterText(find.byType(TextField), 'Mystery Fern X');
+    await tester.tap(find.text('Check'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unknown plant'), findsOneWidget);
+    expect(find.text('Birds: Unknown'), findsOneWidget);
+    expect(find.text('Pet-safe alternatives for Birds'), findsOneWidget);
+  });
 }
 
 class _FakePlantImagePickerService extends PlantImagePickerService {
