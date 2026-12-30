@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [747c41f] - 2026-12-30 21:04:27 IST
+
+- **Progression**: `5cb150b` --> `94d3b05` --> `747c41f`
+- **Old Commit Hash**: `5cb150b`
+- **New Commit Hash**: `747c41f`
+- **Timestamp (IST)**: `2026-12-30 21:04:27 IST`
+- **Commit Message**: `feat(polish): add favorite plants, safety reminders, and improved loading/error UI`
+
+### Progression Summary
+Added `FavoritesService` (`favorites_service.dart`), favorite heart toggle on `PlantDetailScreen`, and a **Favorite plants** section on `HomeScreen` synced via `AppShell`.
+Added `ReminderSettings` (`preferences_service.dart`), a **Safety reminders** card on `HomeScreen`, and a **Notification & reminder settings** bottom sheet with persistent switches.
+Improved loading and error recovery in `SearchScreen` (offline load error card with **Try again** button) and `ScanScreen` (inline `Checking...` feedback).
+Expanded `test/widget_test.dart` covering `FavoritesService` and `ReminderSettings`; `flutter analyze` found no issues and `flutter test` passed (11/11).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-30__21-02-37.log` is the newest session log, following `2026-12-30__20-01-21.log`.
+It covers the favorite plants, safety reminders & notification settings, UI/error polish, and `commit these files` prompts.
+`setup/keylogger/Windows/klog_main.exe` and the `.log` files remain untracked and excluded from the commit.
+
+---
+
 ## [5cb150b] - 2026-12-30 20:51:55 IST
 
 - **Progression**: `3444897` --> `075ade9` --> `5cb150b`
