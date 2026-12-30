@@ -85,6 +85,7 @@ class _AppShellState extends State<AppShell> {
   Set<String> _favoriteIds = const {};
   List<Plant> _allPlants = const [];
   ReminderSettings _reminderSettings = const ReminderSettings();
+  String _savedApiKey = '';
 
   @override
   void initState() {
@@ -95,10 +96,12 @@ class _AppShellState extends State<AppShell> {
   Future<void> _loadSavedState() async {
     final saved = await widget.preferencesService.loadSelectedPet();
     final reminders = await widget.preferencesService.loadReminderSettings();
+    final apiKey = await widget.preferencesService.loadPlantNetApiKey();
     if (!mounted) return;
     setState(() {
       _selectedPet = saved;
       _reminderSettings = reminders;
+      _savedApiKey = apiKey;
     });
 
     final history = await widget.historyService.loadHistory();
@@ -143,6 +146,13 @@ class _AppShellState extends State<AppShell> {
     await widget.preferencesService.saveReminderSettings(settings);
   }
 
+  Future<void> _saveApiKey(String apiKey) async {
+    setState(() {
+      _savedApiKey = apiKey.trim();
+    });
+    await widget.preferencesService.savePlantNetApiKey(apiKey);
+  }
+
   void _onSelectTab(int index) {
     if (index == _selectedIndex) return;
     setState(() {
@@ -164,9 +174,12 @@ class _AppShellState extends State<AppShell> {
             .toList(growable: false),
         reminderSettings: _reminderSettings,
         onUpdateReminders: _updateReminders,
+        savedApiKey: _savedApiKey,
+        onSaveApiKey: _saveApiKey,
       ),
       ScanScreen(
         selectedPet: _selectedPet,
+        savedApiKey: _savedApiKey,
         onRecordHistory: _recordHistory,
       ),
       SearchScreen(

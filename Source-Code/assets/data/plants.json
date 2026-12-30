@@ -270,7 +270,162 @@
       "birds": "toxic"
     },
     "toxicPrinciples": "Insoluble calcium oxalates and proteolytic enzymes",
+    "dangerousParts": ["Leaves", "Stems", "Sap"],
     "symptoms": "Intense oral burning, swelling of tongue/throat, drooling, vomiting.",
     "notes": "Can cause airway swelling if chewed; keep completely away from pets."
+  },
+  {
+    "id": "zz-plant",
+    "commonName": "ZZ Plant",
+    "scientificName": "Zamioculcas zamiifolia",
+    "aliases": ["Zanzibar Gem", "Eternity Plant"],
+    "toxicity": { "dogs": "toxic", "cats": "toxic", "birds": "toxic" },
+    "toxicPrinciples": "Insoluble calcium oxalates",
+    "dangerousParts": ["Leaves", "Stems", "Roots"],
+    "symptoms": "Oral irritation, drooling, vomiting, and diarrhea.",
+    "notes": "Popular low-light houseplant; keep out of reach of pets."
+  },
+  {
+    "id": "fiddle-leaf-fig",
+    "commonName": "Fiddle Leaf Fig",
+    "scientificName": "Ficus lyrata",
+    "aliases": ["Banjo Fig"],
+    "toxicity": { "dogs": "toxic", "cats": "toxic", "birds": "caution" },
+    "toxicPrinciples": "Ficin and psoralen (milky sap)",
+    "dangerousParts": ["Leaves", "Stems", "Sap"],
+    "symptoms": "Oral irritation, drooling, vomiting, and skin irritation.",
+    "notes": "Milky sap can irritate mouths and eyes if leaves are torn."
+  },
+  {
+    "id": "rubber-plant",
+    "commonName": "Rubber Plant",
+    "scientificName": "Ficus elastica",
+    "aliases": ["Rubber Fig", "Indian Rubber Bush"],
+    "toxicity": { "dogs": "toxic", "cats": "toxic", "birds": "caution" },
+    "toxicPrinciples": "Ficin and proteolytic enzymes in sap",
+    "dangerousParts": ["Leaves", "Stems", "Sap"],
+    "symptoms": "Drooling, vomiting, decreased appetite, and mouth irritation.",
+    "notes": "Sap is irritating to skin and digestive tract."
+  },
+  {
+    "id": "poinsettia",
+    "commonName": "Poinsettia",
+    "scientificName": "Euphorbia pulcherrima",
+    "aliases": ["Christmas Star"],
+    "toxicity": { "dogs": "caution", "cats": "caution", "birds": "caution" },
+    "toxicPrinciples": "Diterpenoid euphorbol esters",
+    "dangerousParts": ["Leaves", "Sap"],
+    "symptoms": "Mild drooling, lip licking, and occasional vomiting.",
+    "notes": "Overrated as fatal, but milky sap still causes mild stomach and mouth irritation."
+  },
+  {
+    "id": "tulip",
+    "commonName": "Tulip",
+    "scientificName": "Tulipa spp.",
+    "aliases": ["Garden Tulip"],
+    "toxicity": { "dogs": "toxic", "cats": "toxic", "birds": "toxic" },
+    "toxicPrinciples": "Tulipalin A and B",
+    "dangerousParts": ["Roots", "Flowers", "Leaves"],
+    "symptoms": "Vomiting, depression, diarrhea, and hypersalivation.",
+    "notes": "Bulbs (roots) contain the highest concentration of toxins."
+  },
+  {
+    "id": "daffodil",
+    "commonName": "Daffodil",
+    "scientificName": "Narcissus spp.",
+    "aliases": ["Jonquil", "Paperwhite"],
+    "toxicity": { "dogs": "toxic", "cats": "toxic", "birds": "toxic" },
+    "toxicPrinciples": "Lycorine and other alkaloids",
+    "dangerousParts": ["Roots", "Flowers", "Leaves", "Stems"],
+    "symptoms": "Severe vomiting, diarrhea, abdominal pain, and cardiac arrhythmias.",
+    "notes": "Bulbs are especially dangerous if dug up."
+  },
+  {
+    "id": "azalea",
+    "commonName": "Azalea",
+    "scientificName": "Rhododendron spp.",
+    "aliases": ["Rhododendron", "Rosebay"],
+    "toxicity": { "dogs": "toxic", "cats": "toxic", "birds": "toxic" },
+    "toxicPrinciples": "Grayanotoxins",
+    "dangerousParts": ["Leaves", "Flowers", "Stems"],
+    "symptoms": "Vomiting, diarrhea, weakness, and abnormal heart rhythm.",
+    "notes": "Even a few leaves can cause serious illness; seek vet care promptly."
+  },
+  {
+    "id": "oleander",
+    "commonName": "Oleander",
+    "scientificName": "Nerium oleander",
+    "aliases": ["Rose Bay"],
+    "toxicity": { "dogs": "toxic", "cats": "toxic", "birds": "toxic" },
+    "toxicPrinciples": "Cardiac glycosides (oleandrin)",
+    "dangerousParts": ["Leaves", "Flowers", "Stems", "Sap"],
+    "symptoms": "Severe vomiting, abnormal heart rate, tremors, and collapse.",
+    "notes": "HIGHLY TOXIC: all parts—even water in a vase—are dangerous."
+  },
+  {
+    "id": "african-violet",
+    "commonName": "African Violet",
+    "scientificName": "Saintpaulia ionantha",
+    "aliases": ["Usambara Violet"],
+    "toxicity": { "dogs": "safe", "cats": "safe", "birds": "safe" },
+    "toxicPrinciples": "None known",
+    "dangerousParts": [],
+    "symptoms": "None expected.",
+    "notes": "Compact flowering houseplant safe for dogs, cats, and birds."
+  },
+  {
+    "id": "peperomia",
+    "commonName": "Peperomia",
+    "scientificName": "Peperomia obtusifolia",
+    "aliases": ["Baby Rubber Plant", "Radiator Plant"],
+    "toxicity": { "dogs": "safe", "cats": "safe", "birds": "safe" },
+    "toxicPrinciples": "None known",
+    "dangerousParts": [],
+    "symptoms": "None expected.",
+    "notes": "Non-toxic lookalike to the true Rubber Plant (Ficus elastica)."
+  },
+  {
+    "id": "polka-dot-plant",
+    "commonName": "Polka Dot Plant",
+    "scientificName": "Hypoestes phyllostachya",
+    "aliases": ["Freckle Face"],
+    "toxicity": { "dogs": "safe", "cats": "safe", "birds": "safe" },
+    "toxicPrinciples": "None known",
+    "dangerousParts": [],
+    "symptoms": "None expected.",
+    "notes": "Colorful spotted foliage safe for multi-pet homes."
+  },
+  {
+    "id": "christmas-cactus",
+    "commonName": "Christmas Cactus",
+    "scientificName": "Schlumbergera bridgesii",
+    "aliases": ["Holiday Cactus"],
+    "toxicity": { "dogs": "safe", "cats": "safe", "birds": "safe" },
+    "toxicPrinciples": "None known",
+    "dangerousParts": [],
+    "symptoms": "Mild stomach upset only if large amounts are eaten.",
+    "notes": "Non-toxic holiday cactus safe for dogs, cats, and birds."
+  },
+  {
+    "id": "basil",
+    "commonName": "Sweet Basil",
+    "scientificName": "Ocimum basilicum",
+    "aliases": ["Garden Basil"],
+    "toxicity": { "dogs": "safe", "cats": "safe", "birds": "safe" },
+    "toxicPrinciples": "None known",
+    "dangerousParts": [],
+    "symptoms": "None expected.",
+    "notes": "Safe culinary herb for kitchen gardens and windowsills."
+  },
+  {
+    "id": "cast-iron-plant",
+    "commonName": "Cast Iron Plant",
+    "scientificName": "Aspidistra elatior",
+    "aliases": ["Bar Room Plant"],
+    "toxicity": { "dogs": "safe", "cats": "safe", "birds": "safe" },
+    "toxicPrinciples": "None known",
+    "dangerousParts": [],
+    "symptoms": "None expected.",
+    "notes": "Hardy low-light floor plant safe for dogs, cats, and birds."
   }
 ]

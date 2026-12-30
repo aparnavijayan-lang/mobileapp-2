@@ -36,6 +36,7 @@ class PreferencesService {
   static const String remindersEnabledKey = 'reminders_enabled';
   static const String seasonalAlertsKey = 'seasonal_alerts_enabled';
   static const String weeklyCheckKey = 'weekly_check_enabled';
+  static const String plantNetApiKeyPref = 'plantnet_api_key';
 
   Future<PetType> loadSelectedPet() async {
     final prefs = await SharedPreferences.getInstance();
@@ -61,5 +62,15 @@ class PreferencesService {
     await prefs.setBool(remindersEnabledKey, settings.remindersEnabled);
     await prefs.setBool(seasonalAlertsKey, settings.seasonalAlertsEnabled);
     await prefs.setBool(weeklyCheckKey, settings.weeklyCheckEnabled);
+  }
+
+  Future<String> loadPlantNetApiKey() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(plantNetApiKeyPref) ?? '';
+  }
+
+  Future<void> savePlantNetApiKey(String apiKey) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(plantNetApiKeyPref, apiKey.trim());
   }
 }

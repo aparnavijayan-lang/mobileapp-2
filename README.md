@@ -138,6 +138,15 @@ flutter run -d chrome --web-port=8080
 flutter run
 ```
 
+### Plant Identification API (Optional)
+
+Photo identification uses the **Pl@ntNet Identify API v2**. Configure your API key either:
+- In-app via **Home → Safety reminders → Settings (tune icon) → Pl@ntNet API Key**, or
+- At build/run time:
+  ```powershell
+  flutter run --dart-define=PLANTNET_API_KEY=YOUR_KEY
+  ```
+
 ## Release Builds
 
 ```powershell

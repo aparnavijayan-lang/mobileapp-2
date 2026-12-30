@@ -19,6 +19,8 @@ class HomeScreen extends StatelessWidget {
     this.favoritePlants = const [],
     this.reminderSettings = const ReminderSettings(),
     this.onUpdateReminders,
+    this.savedApiKey = '',
+    this.onSaveApiKey,
   });
 
   final PetType selectedPet;
@@ -28,6 +30,8 @@ class HomeScreen extends StatelessWidget {
   final List<Plant> favoritePlants;
   final ReminderSettings reminderSettings;
   final ValueChanged<ReminderSettings>? onUpdateReminders;
+  final String savedApiKey;
+  final ValueChanged<String>? onSaveApiKey;
 
   @override
   Widget build(BuildContext context) {
@@ -216,6 +220,8 @@ class HomeScreen extends StatelessWidget {
               : () => _showReminderSettings(context),
         ),
         const SizedBox(height: AppSpacing.md),
+        const _EducationalTipsCard(),
+        const SizedBox(height: AppSpacing.md),
         Card(
           child: ListTile(
             leading: Icon(Icons.emergency_outlined, color: colorScheme.error),
@@ -233,9 +239,12 @@ class HomeScreen extends StatelessWidget {
   void _showReminderSettings(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       builder: (context) => _ReminderSettingsSheet(
         initialSettings: reminderSettings,
+        initialApiKey: savedApiKey,
         onChanged: onUpdateReminders!,
+        onSaveApiKey: onSaveApiKey,
       ),
     );
   }
@@ -369,11 +378,15 @@ class _RemindersCard extends StatelessWidget {
 class _ReminderSettingsSheet extends StatefulWidget {
   const _ReminderSettingsSheet({
     required this.initialSettings,
+    required this.initialApiKey,
     required this.onChanged,
+    this.onSaveApiKey,
   });
 
   final ReminderSettings initialSettings;
+  final String initialApiKey;
   final ValueChanged<ReminderSettings> onChanged;
+  final ValueChanged<String>? onSaveApiKey;
 
   @override
   State<_ReminderSettingsSheet> createState() => _ReminderSettingsSheetState();
@@ -381,6 +394,15 @@ class _ReminderSettingsSheet extends StatefulWidget {
 
 class _ReminderSettingsSheetState extends State<_ReminderSettingsSheet> {
   late ReminderSettings _settings = widget.initialSettings;
+  late final TextEditingController _apiKeyController = TextEditingController(
+    text: widget.initialApiKey,
+  );
+
+  @override
+  void dispose() {
+    _apiKeyController.dispose();
+    super.dispose();
+  }
 
   void _update(ReminderSettings next) {
     setState(() => _settings = next);
@@ -436,6 +458,61 @@ class _ReminderSettingsSheetState extends State<_ReminderSettingsSheet> {
                 ? (value) =>
                     _update(_settings.copyWith(weeklyCheckEnabled: value))
                 : null,
+          ),
+          if (widget.onSaveApiKey != null) ...[
+            const Divider(height: AppSpacing.lg),
+            Text('Pl@ntNet API Key (optional)', style: textTheme.titleSmall),
+            const SizedBox(height: AppSpacing.xxs),
+            TextField(
+              controller: _apiKeyController,
+              decoration: const InputDecoration(
+                hintText: 'Enter Pl@ntNet API key for photo ID',
+                prefixIcon: Icon(Icons.key_rounded),
+              ),
+              onChanged: widget.onSaveApiKey,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _EducationalTipsCard extends StatelessWidget {
+  const _EducationalTipsCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: AppSpacing.cardPadding,
+      decoration: AppStyles.cardDecoration(context),
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.menu_book_rounded, color: colorScheme.primary),
+              const SizedBox(width: AppSpacing.xs),
+              Text('Pet & plant safety basics', style: textTheme.titleMedium),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            '• True lilies (Lilium) are life-threatening to cats—even pollen or vase water.',
+            style: textTheme.bodySmall,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '• Peace lilies are different from true lilies, but still irritate mouths and stomachs.',
+            style: textTheme.bodySmall,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '• Never induce vomiting or use home remedies without a veterinarian\'s instruction.',
+            style: textTheme.bodySmall,
           ),
         ],
       ),

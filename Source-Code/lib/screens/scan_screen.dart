@@ -5,6 +5,7 @@ import '../models/pet_type.dart';
 import '../models/plant.dart';
 import '../services/image_picker_service.dart';
 import '../services/plant_database.dart';
+import '../services/plant_identification_service.dart';
 import '../services/toxicity_checker.dart';
 import '../theme/app_styles.dart';
 import 'plant_detail_screen.dart';
@@ -17,12 +18,16 @@ class ScanScreen extends StatefulWidget {
     this.selectedPet = PetType.dogs,
     this.imagePickerService,
     this.toxicityChecker,
+    this.identificationService,
+    this.savedApiKey = '',
     this.onRecordHistory,
   });
 
   final PetType selectedPet;
   final PlantImagePickerService? imagePickerService;
   final ToxicityChecker? toxicityChecker;
+  final PlantIdentificationService? identificationService;
+  final String savedApiKey;
   final ValueChanged<HistoryEntry>? onRecordHistory;
 
   @override
@@ -34,14 +39,18 @@ class _ScanScreenState extends State<ScanScreen> {
       widget.imagePickerService ?? PlantImagePickerService();
   late final ToxicityChecker _toxicityChecker =
       widget.toxicityChecker ?? ToxicityChecker();
+  late final PlantIdentificationService _identificationService =
+      widget.identificationService ?? PlantIdentificationService();
   late final PlantDatabase _database = PlantDatabase();
 
   final TextEditingController _nameController = TextEditingController();
 
   PickedPlantImage? _selectedImage;
+  PlantIdentificationResult? _identificationResult;
   ToxicityCheckResult? _checkResult;
   List<Plant> _safeAlternatives = const [];
   bool _isPicking = false;
+  bool _isIdentifying = false;
   bool _isChecking = false;
 
   @override
@@ -60,15 +69,29 @@ class _ScanScreenState extends State<ScanScreen> {
           : await _pickerService.pickFromGallery();
       if (!mounted) return;
       if (image != null) {
-        final inferredQuery = _inferPlantQueryFromFilename(image.name);
         setState(() {
           _selectedImage = image;
-          if (inferredQuery.isNotEmpty) {
-            _nameController.text = inferredQuery;
-          }
+          _identificationResult = null;
+          _checkResult = null;
+          _safeAlternatives = const [];
+          _isIdentifying = true;
         });
-        if (inferredQuery.isNotEmpty) {
-          await _runToxicityCheck(inferredQuery);
+
+        final idResult = await _identificationService.identify(
+          imageBytes: image.bytes,
+          filename: image.name,
+          savedApiKey: widget.savedApiKey,
+        );
+        if (!mounted) return;
+        setState(() {
+          _identificationResult = idResult;
+          _isIdentifying = false;
+        });
+
+        final top = idResult.topMatch;
+        if (idResult.status == .identified && top != null) {
+          _nameController.text = top.commonName;
+          await _runToxicityCheck(top.scientificName);
         }
       }
     } catch (_) {
@@ -87,15 +110,6 @@ class _ScanScreenState extends State<ScanScreen> {
         setState(() => _isPicking = false);
       }
     }
-  }
-
-  String _inferPlantQueryFromFilename(String filename) {
-    final base = filename.split('.').first.replaceAll(RegExp(r'[_-]+'), ' ');
-    final words = base
-        .split(RegExp(r'\s+'))
-        .where((w) => w.isNotEmpty && !RegExp(r'^\d+$').hasMatch(w))
-        .toList();
-    return words.join(' ').trim();
   }
 
   Future<void> _runToxicityCheck(String query) async {
@@ -133,6 +147,7 @@ class _ScanScreenState extends State<ScanScreen> {
     _nameController.clear();
     setState(() {
       _selectedImage = null;
+      _identificationResult = null;
       _checkResult = null;
       _safeAlternatives = const [];
     });
@@ -260,6 +275,32 @@ class _ScanScreenState extends State<ScanScreen> {
             ],
           ),
         ),
+        if (_isIdentifying) ...[
+          const SizedBox(height: AppSpacing.md),
+          Container(
+            padding: AppSpacing.cardPadding,
+            decoration: AppStyles.cardDecoration(context),
+            child: Row(
+              children: [
+                const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2.2),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    'Identifying plant...',
+                    style: textTheme.bodyMedium,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ] else if (_identificationResult != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          _IdentificationResultCard(result: _identificationResult!),
+        ],
         if (_checkResult != null) ...[
           const SizedBox(height: AppSpacing.md),
           _SafetyResultCard(
@@ -301,6 +342,62 @@ class _ScanScreenState extends State<ScanScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _IdentificationResultCard extends StatelessWidget {
+  const _IdentificationResultCard({required this.result});
+
+  final PlantIdentificationResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final top = result.topMatch;
+
+    return Container(
+      padding: AppSpacing.cardPadding,
+      decoration: AppStyles.cardDecoration(context),
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                result.status == .identified
+                    ? Icons.biotech_rounded
+                    : Icons.info_outline_rounded,
+                color: result.status == .identified
+                    ? colorScheme.primary
+                    : colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  result.status == .identified
+                      ? 'Plant identification'
+                      : 'Identification status',
+                  style: textTheme.titleMedium,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          if (result.status == .identified && top != null) ...[
+            Text(top.commonName, style: textTheme.titleSmall),
+            Text(
+              '${top.scientificName} • ${(top.confidence * 100).toStringAsFixed(0)}% confidence',
+              style: textTheme.bodySmall?.copyWith(fontStyle: .italic),
+            ),
+          ] else
+            Text(
+              result.message ?? 'Could not identify plant.',
+              style: textTheme.bodySmall,
+            ),
+        ],
+      ),
     );
   }
 }

@@ -1,6 +1,9 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -12,6 +15,7 @@ import 'package:plant_safe_pet/services/favorites_service.dart';
 import 'package:plant_safe_pet/services/history_service.dart';
 import 'package:plant_safe_pet/services/image_picker_service.dart';
 import 'package:plant_safe_pet/services/plant_database.dart';
+import 'package:plant_safe_pet/services/plant_identification_service.dart';
 import 'package:plant_safe_pet/services/preferences_service.dart';
 import 'package:plant_safe_pet/services/toxicity_checker.dart';
 import 'package:plant_safe_pet/theme/app_colors.dart';
@@ -27,7 +31,7 @@ void main() {
     final db = PlantDatabase();
     final all = await db.load();
 
-    expect(all.length, greaterThanOrEqualTo(15));
+    expect(all.length, greaterThanOrEqualTo(30));
     expect(
       all.any((p) => p.scientificName == 'Lilium longiflorum'),
       isTrue,
@@ -352,6 +356,55 @@ void main() {
     expect(find.text('Unknown plant'), findsOneWidget);
     expect(find.text('Birds: Unknown'), findsOneWidget);
     expect(find.text('Pet-safe alternatives for Birds'), findsOneWidget);
+  });
+
+  test('PlantIdentificationService handles unconfigured, success, and error responses', () async {
+    final unconfigured = PlantIdentificationService(apiKey: '');
+    final noKeyResult = await unconfigured.identify(
+      imageBytes: Uint8List.fromList([1, 2, 3]),
+      filename: 'leaf.jpg',
+    );
+    expect(noKeyResult.status, PlantIdentificationStatus.notConfigured);
+
+    final mockClient = MockClient((request) async {
+      return http.Response(
+        jsonEncode({
+          'results': [
+            {
+              'score': 0.87,
+              'species': {
+                'scientificNameWithoutAuthor': 'Lilium longiflorum',
+                'commonNames': ['Easter Lily'],
+              },
+            },
+          ],
+        }),
+        200,
+      );
+    });
+
+    final configured = PlantIdentificationService(
+      client: mockClient,
+      apiKey: 'test-key',
+    );
+    final okResult = await configured.identify(
+      imageBytes: Uint8List.fromList([1, 2, 3]),
+      filename: 'lily.jpg',
+    );
+    expect(okResult.status, PlantIdentificationStatus.identified);
+    expect(okResult.topMatch?.commonName, 'Easter Lily');
+    expect(okResult.topMatch?.confidence, 0.87);
+
+    final errorClient = MockClient((_) async => http.Response('error', 500));
+    final errService = PlantIdentificationService(
+      client: errorClient,
+      apiKey: 'test-key',
+    );
+    final errResult = await errService.identify(
+      imageBytes: Uint8List.fromList([1, 2, 3]),
+      filename: 'lily.jpg',
+    );
+    expect(errResult.status, PlantIdentificationStatus.failed);
   });
 }
 
